@@ -7,7 +7,7 @@
 O admin reseta a senha para o próprio username do usuário.
 
 ```bash
-cd /home/ttpmorp/Documents/Python/FaccPass
+cd /home/ttpmorp/Documents/Python/ttpmorp_pass
 source venv/bin/activate
 
 # Resetar senha
@@ -176,14 +176,14 @@ Usuários que precisam definir/trocar senha: 3
 
 ID: 1
    Username: suporte
-   Email: suporte@facc10.org.br
+   Email: suporte@ttpmorp10.org.br
    Department: TI
    Must Change Password: Não
 --------------------------------------------------------------------------------
 
 ID: 2
    Username: julia.santos
-   Email: julia.santos@facc10.org.br
+   Email: julia.santos@ttpmorp10.org.br
    Department: TI
    Must Change Password: Sim
 --------------------------------------------------------------------------------

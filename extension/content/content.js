@@ -1,5 +1,5 @@
 /**
- * FaccPass Content Script
+ * ttpmorp_pass Content Script
  * Detecta formulários de login e fornece funcionalidade de autofill
  */
 
@@ -14,7 +14,7 @@ async function init() {
         const response = await sendMessage({ action: 'checkAuth' });
         isAuthenticated = response.isAuthenticated;
     } catch (error) {
-        console.log('FaccPass: Não autenticado');
+        console.log('ttpmorp_pass: Não autenticado');
         return;
     }
     
@@ -47,7 +47,7 @@ function scanForLoginForms() {
     forms.forEach((form, index) => {
         const passwordField = form.querySelector('input[type="password"]');
         
-        if (passwordField && !form.dataset.faccpassProcessed) {
+        if (passwordField && !form.dataset.ttpmorp_passProcessed) {
             const usernameField = findUsernameField(form);
             
             if (usernameField || form.querySelectorAll('input').length <= 3) {
@@ -59,7 +59,7 @@ function scanForLoginForms() {
     // Também verificar campos de senha standalone (não em formulários)
     const standalonePasswords = document.querySelectorAll('input[type="password"]:not(form input)');
     standalonePasswords.forEach((field) => {
-        if (!field.dataset.faccpassProcessed) {
+        if (!field.dataset.ttpmorp_passProcessed) {
             processStandaloneField(field);
         }
     });
@@ -90,7 +90,7 @@ function findUsernameField(form) {
 
 // Processar um formulário de login
 function processLoginForm(form, usernameField, passwordField) {
-    form.dataset.faccpassProcessed = 'true';
+    form.dataset.ttpmorp_passProcessed = 'true';
     
     const formInfo = {
         form: form,
@@ -101,8 +101,8 @@ function processLoginForm(form, usernameField, passwordField) {
     
     detectedForms.push(formInfo);
     
-    // Adicionar ícone do FaccPass ao campo de senha
-    addFaccPassIcon(passwordField, formInfo);
+    // Adicionar ícone do ttpmorp_pass ao campo de senha
+    addttpmorp_passIcon(passwordField, formInfo);
     
     // Verificar senhas salvas para este domínio
     checkForSavedPasswords(window.location.hostname);
@@ -110,7 +110,7 @@ function processLoginForm(form, usernameField, passwordField) {
 
 // Processar campo de senha standalone
 function processStandaloneField(passwordField) {
-    passwordField.dataset.faccpassProcessed = 'true';
+    passwordField.dataset.ttpmorp_passProcessed = 'true';
     
     const formInfo = {
         form: null,
@@ -121,16 +121,16 @@ function processStandaloneField(passwordField) {
     
     detectedForms.push(formInfo);
     
-    addFaccPassIcon(passwordField, formInfo);
+    addttpmorp_passIcon(passwordField, formInfo);
 }
 
-// Adicionar ícone do FaccPass ao campo de senha
-function addFaccPassIcon(passwordField, formInfo) {
+// Adicionar ícone do ttpmorp_pass ao campo de senha
+function addttpmorp_passIcon(passwordField, formInfo) {
     // Criar container do ícone
     const iconContainer = document.createElement('div');
-    iconContainer.className = 'faccpass-icon-container';
+    iconContainer.className = 'ttpmorp_pass-icon-container';
     iconContainer.innerHTML = `
-        <img src="${chrome.runtime.getURL('icons/icon16.png')}" alt="FaccPass" class="faccpass-icon">
+        <img src="${chrome.runtime.getURL('icons/ttpmorp-inicial.png')}" alt="ttpmorp_pass" class="ttpmorp_pass-icon">
     `;
     
     // Estilizar o container
@@ -145,7 +145,7 @@ function addFaccPassIcon(passwordField, formInfo) {
     });
     
     // Estilizar o ícone
-    const icon = iconContainer.querySelector('.faccpass-icon');
+    const icon = iconContainer.querySelector('.ttpmorp_pass-icon');
     Object.assign(icon.style, {
         width: '16px',
         height: '16px',
@@ -185,7 +185,7 @@ function addFaccPassIcon(passwordField, formInfo) {
 // Mostrar dropdown de senhas
 async function showPasswordDropdown(iconContainer, formInfo) {
     // Remover dropdown existente
-    const existingDropdown = document.querySelector('.faccpass-dropdown');
+    const existingDropdown = document.querySelector('.ttpmorp_pass-dropdown');
     if (existingDropdown) {
         existingDropdown.remove();
     }
@@ -206,14 +206,14 @@ async function showPasswordDropdown(iconContainer, formInfo) {
         
         // Criar dropdown
         const dropdown = document.createElement('div');
-        dropdown.className = 'faccpass-dropdown';
+        dropdown.className = 'ttpmorp_pass-dropdown';
         
         let dropdownHTML = '';
         passwords.forEach(pwd => {
             dropdownHTML += `
-                <div class="faccpass-dropdown-item" data-id="${pwd.id}">
-                    <div class="faccpass-dropdown-site">${escapeHtml(pwd.site_name)}</div>
-                    <div class="faccpass-dropdown-user">${escapeHtml(pwd.username_credential || 'Sem usuário')}</div>
+                <div class="ttpmorp_pass-dropdown-item" data-id="${pwd.id}">
+                    <div class="ttpmorp_pass-dropdown-site">${escapeHtml(pwd.site_name)}</div>
+                    <div class="ttpmorp_pass-dropdown-user">${escapeHtml(pwd.username_credential || 'Sem usuário')}</div>
                 </div>
             `;
         });
@@ -238,23 +238,23 @@ async function showPasswordDropdown(iconContainer, formInfo) {
         // Adicionar estilos para itens
         const style = document.createElement('style');
         style.textContent = `
-            .faccpass-dropdown-item {
+            .ttpmorp_pass-dropdown-item {
                 padding: 10px 12px;
                 cursor: pointer;
                 border-bottom: 1px solid #eee;
             }
-            .faccpass-dropdown-item:last-child {
+            .ttpmorp_pass-dropdown-item:last-child {
                 border-bottom: none;
             }
-            .faccpass-dropdown-item:hover {
+            .ttpmorp_pass-dropdown-item:hover {
                 background: #f5f5f5;
             }
-            .faccpass-dropdown-site {
+            .ttpmorp_pass-dropdown-site {
                 font-weight: 600;
                 font-size: 13px;
                 color: #333;
             }
-            .faccpass-dropdown-user {
+            .ttpmorp_pass-dropdown-user {
                 font-size: 11px;
                 color: #666;
                 margin-top: 2px;
@@ -265,7 +265,7 @@ async function showPasswordDropdown(iconContainer, formInfo) {
         iconContainer.appendChild(dropdown);
         
         // Lidar com cliques nos itens
-        dropdown.querySelectorAll('.faccpass-dropdown-item').forEach(item => {
+        dropdown.querySelectorAll('.ttpmorp_pass-dropdown-item').forEach(item => {
             item.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 const passwordId = item.dataset.id;
@@ -285,7 +285,7 @@ async function showPasswordDropdown(iconContainer, formInfo) {
         }, 100);
         
     } catch (error) {
-        console.error('FaccPass: Falha ao obter senhas:', error);
+        console.error('ttpmorp_pass: Falha ao obter senhas:', error);
         showNotification('Erro ao carregar senhas');
     }
 }
@@ -320,7 +320,7 @@ async function fillPassword(formInfo, passwordId) {
         showNotification('Senha preenchida com sucesso');
         
     } catch (error) {
-        console.error('FaccPass: Falha ao preencher senha:', error);
+        console.error('ttpmorp_pass: Falha ao preencher senha:', error);
         showNotification('Erro ao preencher senha');
     }
 }
@@ -360,10 +360,10 @@ async function checkForSavedPasswords(domain) {
                 }, 1000);
             }
         } else if (passwords.length > 1) {
-            showNotification(`${passwords.length} senhas disponíveis para este site. Clique no ícone do FaccPass para preencher.`);
+            showNotification(`${passwords.length} senhas disponíveis para este site. Clique no ícone do ttpmorp_pass para preencher.`);
         }
     } catch (error) {
-        console.error('FaccPass: Falha ao verificar senhas salvas:', error);
+        console.error('ttpmorp_pass: Falha ao verificar senhas salvas:', error);
     }
 }
 
@@ -400,13 +400,13 @@ function observeDOMChanges() {
 // Mostrar notificação
 function showNotification(message) {
     // Remover notificação existente
-    const existing = document.querySelector('.faccpass-notification');
+    const existing = document.querySelector('.ttpmorp_pass-notification');
     if (existing) {
         existing.remove();
     }
     
     const notification = document.createElement('div');
-    notification.className = 'faccpass-notification';
+    notification.className = 'ttpmorp_pass-notification';
     notification.textContent = message;
     
     Object.assign(notification.style, {

@@ -1,8 +1,8 @@
 #!/bin/bash
-# Script de Verificação do FaccPass
+# Script de Verificação do ttpmorp_pass
 
 echo "============================================================"
-echo "FaccPass - Verificação do Sistema"
+echo "ttpmorp_pass - Verificação do Sistema"
 echo "============================================================"
 echo ""
 
@@ -18,13 +18,13 @@ else
         echo "   ❌ Servidor NÃO está rodando!"
         echo ""
         echo "   Para iniciar o servidor:"
-        echo "   cd /home/ttpmorp/Documents/Python/FaccPass/backend"
+        echo "   cd /home/ttpmorp/Documents/Python/ttpmorp_pass/backend"
         echo "   python run.py"
         echo ""
         read -p "Deseja iniciar o servidor agora? (s/n): " start_server
         if [ "$start_server" = "s" ] || [ "$start_server" = "S" ]; then
             echo "   Iniciando servidor..."
-            cd /home/ttpmorp/Documents/Python/FaccPass/backend
+            cd /home/ttpmorp/Documents/Python/ttpmorp_pass/backend
             python run.py &
             sleep 3
             echo "   ✅ Servidor iniciado!"
@@ -48,18 +48,18 @@ fi
 
 echo ""
 echo "3️⃣ Verificando extensão..."
-if [ -f "/home/ttpmorp/Documents/Python/FaccPass/extension/manifest.json" ]; then
+if [ -f "/home/ttpmorp/Documents/Python/ttpmorp_pass/extension/manifest.json" ]; then
     echo "   ✅ Arquivos da extensão encontrados"
     
     # Verificar URL da API
-    if grep -q "127.0.0.1:5000" /home/ttpmorp/Documents/Python/FaccPass/extension/popup/popup.js; then
+    if grep -q "127.0.0.1:5000" /home/ttpmorp/Documents/Python/ttpmorp_pass/extension/popup/popup.js; then
         echo "   ✅ URL da API configurada corretamente"
     else
         echo "   ⚠️ URL da API pode estar errada"
     fi
     
     # Verificar permissões
-    if grep -q "127.0.0.1:5000" /home/ttpmorp/Documents/Python/FaccPass/extension/manifest.json; then
+    if grep -q "127.0.0.1:5000" /home/ttpmorp/Documents/Python/ttpmorp_pass/extension/manifest.json; then
         echo "   ✅ Permissões configuradas"
     else
         echo "   ⚠️ Permissões podem estar faltando"
@@ -70,7 +70,7 @@ fi
 
 echo ""
 echo "4️⃣ Usuários no sistema..."
-cd /home/ttpmorp/Documents/Python/FaccPass
+cd /home/ttpmorp/Documents/Python/ttpmorp_pass
 source venv/bin/activate 2>/dev/null
 python add_user.py list 2>/dev/null || echo "   ⚠️ Não foi possível listar usuários"
 
@@ -81,7 +81,7 @@ echo "============================================================"
 echo ""
 echo "Se todos os testes passaram (✅):"
 echo "  1. Abra chrome://extensions/"
-echo "  2. Recarregue a extensão FaccPass"
+echo "  2. Recarregue a extensão ttpmorp_pass"
 echo "  3. Clique no ícone da extensão"
 echo "  4. Faça login com suas credenciais"
 echo ""

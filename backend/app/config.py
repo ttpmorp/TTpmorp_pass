@@ -1,12 +1,12 @@
 """
-Configuration settings for FaccPass
+Configuration settings for ttpmorp_pass
 """
 
 import os
 
 class Config:
     """Base configuration"""
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'faccpass-dev-secret-key'
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'ttpmorp_pass-dev-secret-key'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     JWT_EXPIRATION_HOURS = 24
     
@@ -19,8 +19,8 @@ class DevelopmentConfig(Config):
     """Development configuration"""
     DEBUG = True
     SQLALCHEMY_DATABASE_URI = os.environ.get('DEV_DATABASE_URL') or \
-        'mysql+pymysql://faccpass_user:faccpass_password@localhost/faccpass'
-    ENCRYPTION_KEY = os.environ.get('DEV_ENCRYPTION_KEY') or 'faccpass-dev-encryption-key-32b'
+        'mysql+pymysql://ttpmorp_pass_user:ttpmorp_pass_password@localhost/ttpmorp_pass'
+    ENCRYPTION_KEY = os.environ.get('DEV_ENCRYPTION_KEY') or 'ttpmorp_pass-dev-encryption-key-32b'
 
 class ProductionConfig(Config):
     """Production configuration"""

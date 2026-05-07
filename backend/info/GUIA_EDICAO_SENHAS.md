@@ -1,8 +1,8 @@
-# ✏️ Guia de Edição de Senhas - FaccPass
+# ✏️ Guia de Edição de Senhas - ttpmorp_pass
 
 ## ✅ Funcionalidade Implementada
 
-Agora você pode **editar** qualquer entrada de senha salva no FaccPass!
+Agora você pode **editar** qualquer entrada de senha salva no ttpmorp_pass!
 
 ---
 
@@ -11,7 +11,7 @@ Agora você pode **editar** qualquer entrada de senha salva no FaccPass!
 ### Passo a Passo:
 
 1. **Abrir a extensão**
-   - Clicar no ícone do FaccPass no Chrome
+   - Clicar no ícone do ttpmorp_pass no Chrome
 
 2. **Fazer login**
    - Inserir suas credenciais
@@ -116,7 +116,7 @@ Volta para lista atualizada
 ### 1. **Atualizar senha expirada**
 ```
 Situação: O Facebook pediu para trocar a senha
-Ação: Editar entrada do Facebook no FaccPass
+Ação: Editar entrada do Facebook no ttpmorp_pass
 ```
 
 ### 2. **Corrigir informação errada**
@@ -305,7 +305,7 @@ Content-Type: application/json
 
 ### Cenário: Atualizar senha do Gmail
 
-1. **Login no FaccPass**
+1. **Login no ttpmorp_pass**
    ```
    User: julia.santos
    Pass: julia.santos

@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FaccPass</title>
+    <title>ttpmorp_pass</title>
     <link rel="stylesheet" href="popup.css">
 </head>
+
 <body>
     <div class="container">
-        <!-- Cabeçalho FACC -->
-        <header class="facc-header">
-            <img src="../icons/facc-logo.png" alt="FACC" class="facc-logo-img">
+        <!-- Cabeçalho ttpmorp -->
+        <header class="ttpmorp-header">
+            <img src="../icons/ttpmorp-logo.png" alt="ttpmorp" class="ttpmorp-logo-img">
         </header>
 
         <!-- Tela de Login -->
@@ -45,7 +47,8 @@
                 <div class="search-box">
                     <input type="text" id="searchPasswords" placeholder="Pesquisar senhas...">
                     <button id="refreshBtn" class="btn-icon" title="Atualizar">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
                             <polyline points="23 4 23 10 17 10"></polyline>
                             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
                         </svg>
@@ -76,7 +79,8 @@
                         <div class="password-input-group">
                             <input type="password" id="sitePassword" required>
                             <button type="button" id="togglePassword" class="btn-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
@@ -99,7 +103,8 @@
                     <div class="generated-password">
                         <input type="text" id="generatedPassword" readonly>
                         <button id="copyGenerated" class="btn-icon" title="Copiar">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
                                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                             </svg>
@@ -141,12 +146,15 @@
                             <p class="profile-role" id="profileRole">Administrador</p>
                         </div>
                     </div>
-                    
+
                     <div class="profile-details">
                         <div class="profile-item">
                             <div class="profile-item-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path
+                                        d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
+                                    </path>
                                     <polyline points="22,6 12,13 2,6"></polyline>
                                 </svg>
                             </div>
@@ -155,10 +163,11 @@
                                 <span id="profileEmail">admin@empresa.com</span>
                             </div>
                         </div>
-                        
+
                         <div class="profile-item">
                             <div class="profile-item-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
                                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="12" cy="7" r="4"></circle>
                                 </svg>
@@ -168,10 +177,11 @@
                                 <span id="profileUsername">admin</span>
                             </div>
                         </div>
-                        
+
                         <div class="profile-item">
                             <div class="profile-item-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
                                     <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
                                     <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                                 </svg>
@@ -181,23 +191,25 @@
                                 <span id="profileDepartment">TI</span>
                             </div>
                         </div>
-                        
+
                         <div class="profile-item">
                             <div class="profile-item-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
                                     <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                                     <polyline points="9 22 9 12 15 12 15 22"></polyline>
                                 </svg>
                             </div>
                             <div class="profile-item-content">
                                 <label>Empresa</label>
-                                <span id="profileCompany">FACC10</span>
+                                <span id="profileCompany">ttpmorp10</span>
                             </div>
                         </div>
-                        
+
                         <div class="profile-item">
                             <div class="profile-item-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
                                     <circle cx="12" cy="12" r="10"></circle>
                                     <polyline points="12 6 12 12 16 14"></polyline>
                                 </svg>
@@ -208,7 +220,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <button id="changePasswordBtn" class="btn btn-secondary btn-change-password">Trocar Senha</button>
                     <button id="logoutBtn" class="btn btn-danger btn-logout">Sair da Conta</button>
                 </div>
@@ -232,7 +244,8 @@
                         <div class="copy-field">
                             <span id="modalUsername"></span>
                             <button class="btn-icon copy-btn" data-field="username">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
                                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                                 </svg>
@@ -244,13 +257,15 @@
                         <div class="copy-field">
                             <input type="password" id="modalPassword" readonly>
                             <button id="toggleModalPassword" class="btn-icon">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
                             </button>
                             <button class="btn-icon copy-btn" data-field="password">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
                                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                                 </svg>
@@ -283,7 +298,8 @@
                         <div class="password-input-group">
                             <input type="password" id="currentPassword" placeholder="Digite sua senha atual">
                             <button type="button" id="toggleCurrentPassword" class="btn-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
@@ -295,7 +311,8 @@
                         <div class="password-input-group">
                             <input type="password" id="newPassword" placeholder="Digite a nova senha">
                             <button type="button" id="toggleNewPassword" class="btn-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
@@ -308,7 +325,8 @@
                         <div class="password-input-group">
                             <input type="password" id="confirmNewPassword" placeholder="Confirme a nova senha">
                             <button type="button" id="toggleConfirmPassword" class="btn-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
@@ -351,7 +369,8 @@
                             <div class="password-input-group">
                                 <input type="password" id="editPassword" required>
                                 <button type="button" id="toggleEditPassword" class="btn-icon">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
                                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                         <circle cx="12" cy="12" r="3"></circle>
                                     </svg>
@@ -381,4 +400,5 @@
 
     <script src="popup.js"></script>
 </body>
+
 </html>

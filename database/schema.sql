@@ -1,8 +1,8 @@
--- Schema do Banco de Dados FaccPass
+-- Schema do Banco de Dados ttpmorp_pass
 -- Banco de Dados MySQL para Gerenciador de Senhas Empresarial
 
-CREATE DATABASE IF NOT EXISTS faccpass CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE faccpass;
+CREATE DATABASE IF NOT EXISTS ttpmorp_pass CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE ttpmorp_pass;
 
 -- Tabela de usuários
 CREATE TABLE users (

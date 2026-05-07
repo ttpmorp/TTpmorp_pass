@@ -1,5 +1,5 @@
 /**
- * FaccPass Background Service Worker
+ * ttpmorp_pass Background Service Worker
  * Gerencia comunicação com API, autenticação e mensagens dos content scripts
  */
 
@@ -8,7 +8,7 @@ const DEFAULT_API_URL = 'http://127.0.0.1:5000/api';
 
 // Inicializar extensão
 chrome.runtime.onInstalled.addListener((details) => {
-    console.log('FaccPass instalado:', details.reason);
+    console.log('ttpmorp_pass instalado:', details.reason);
     
     // Definir configurações padrão
     chrome.storage.local.set({
@@ -228,24 +228,24 @@ chrome.commands.onCommand.addListener((command) => {
 // Menu de contexto para acesso rápido
 chrome.runtime.onInstalled.addListener(() => {
     chrome.contextMenus.create({
-        id: 'faccpass-generate',
+        id: 'ttpmorp_pass-generate',
         title: 'Gerar Senha',
         contexts: ['editable']
     });
     
     chrome.contextMenus.create({
-        id: 'faccpass-fill',
+        id: 'ttpmorp_pass-fill',
         title: 'Preencher Senha',
         contexts: ['editable']
     });
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-    if (info.menuItemId === 'faccpass-generate') {
+    if (info.menuItemId === 'ttpmorp_pass-generate') {
         // Abrir popup com aba do gerador
         chrome.storage.local.set({ openTab: 'generator' });
         chrome.action.openPopup();
-    } else if (info.menuItemId === 'faccpass-fill') {
+    } else if (info.menuItemId === 'ttpmorp_pass-fill') {
         // Acionar autofill
         chrome.tabs.sendMessage(tab.id, { action: 'triggerAutofill' });
     }

@@ -15,7 +15,7 @@ class CryptoService:
     def __init__(self, key=None):
         """Inicializar com chave de criptografia"""
         if key is None:
-            key = os.environ.get('ENCRYPTION_KEY', 'faccpass-encryption-key-32bytes!')
+            key = os.environ.get('ENCRYPTION_KEY', 'ttpmorp_pass-encryption-key-32bytes!')
         
         # Garantir que a chave tenha 32 bytes para AES-256
         if isinstance(key, str):
@@ -25,7 +25,7 @@ class CryptoService:
         kdf = PBKDF2HMAC(
             algorithm=hashes.SHA256(),
             length=32,
-            salt=b'faccpass_salt_2024',  # Em produção, use um salt aleatório armazenado com segurança
+            salt=b'ttpmorp_pass_salt_2024',  # Em produção, use um salt aleatório armazenado com segurança
             iterations=100000,
             backend=default_backend()
         )

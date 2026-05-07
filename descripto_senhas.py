@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script para descriptografar senhas do banco de dados FaccPass
+Script para descriptografar senhas do banco de dados ttpmorp_pass
 """
 
 import os
@@ -32,7 +32,7 @@ def decrypt_password(encrypted_data, encryption_key):
         kdf = PBKDF2HMAC(
             algorithm=hashes.SHA256(),
             length=32,
-            salt=b'faccpass_salt_2024',
+            salt=b'ttpmorp_pass_salt_2024',
             iterations=100000,
             backend=default_backend()
         )
@@ -111,16 +111,16 @@ def list_all_passwords(db_path, encryption_key):
 def main():
     """Função principal"""
     print("=" * 80)
-    print("FaccPass - Ferramenta de Descriptografia de Senhas")
+    print("ttpmorp_pass - Ferramenta de Descriptografia de Senhas")
     print("=" * 80)
     
     # Configurações
     backend_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'backend')
-    db_path = os.path.join(backend_dir, 'instance', 'faccpass.db')
+    db_path = os.path.join(backend_dir, 'instance', 'ttpmorp_pass.db')
     
     # Obter chave de criptografia do .env
     env_file = os.path.join(backend_dir, '.env')
-    encryption_key = 'faccpass-encryption-key-32bytes!'  # Padrão
+    encryption_key = 'ttpmorp_pass-encryption-key-32bytes!'  # Padrão
     
     if os.path.exists(env_file):
         with open(env_file, 'r') as f:

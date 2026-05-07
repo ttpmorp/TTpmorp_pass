@@ -1,4 +1,4 @@
-// FaccPass Popup JavaScript
+// ttpmorp_pass Popup JavaScript
 
 // Configuração da API
 let API_BASE_URL = 'http://127.0.0.1:5000/api';
@@ -868,8 +868,8 @@ async function copyToClipboard(text) {
         if (chrome.notifications) {
             chrome.notifications.create({
                 type: 'basic',
-                iconUrl: '../icons/icon48.png',
-                title: 'FaccPass',
+                iconUrl: '../icons/ttpmorp-inicial.png',
+                title: 'ttpmorp_pass',
                 message: 'Copiado para a área de transferência!'
             });
         }

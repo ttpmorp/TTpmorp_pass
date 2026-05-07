@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FaccPass - Gerenciador de Senhas Empresarial
+ttpmorp_pass - Gerenciador de Senhas Empresarial
 Ponto de Entrada da API Backend
 """
 
@@ -24,7 +24,7 @@ if __name__ == '__main__':
     port = int(os.environ.get('FLASK_PORT', 5000))
     debug = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
     
-    print(f"Iniciando API FaccPass em {host}:{port}")
+    print(f"Iniciando API ttpmorp_pass em {host}:{port}")
     print(f"Modo de depuração: {debug}")
     
     app.run(host=host, port=port, debug=debug)

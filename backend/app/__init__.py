@@ -1,5 +1,5 @@
 """
-FaccPass Application Factory
+ttpmorp_pass Application Factory
 """
 
 from flask import Flask
@@ -22,12 +22,12 @@ def create_app(config_name=None):
     os.makedirs(instance_path, exist_ok=True)
     
     # Carregar configuração - usar SQLite por padrão para desenvolvimento
-    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'faccpass-dev-secret-key-change-in-production')
-    database_url = os.environ.get('DATABASE_URL', f'sqlite:///{instance_path}/faccpass.db')
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'ttpmorp_pass-dev-secret-key-change-in-production')
+    database_url = os.environ.get('DATABASE_URL', f'sqlite:///{instance_path}/ttpmorp_pass.db')
     app.config['SQLALCHEMY_DATABASE_URI'] = database_url
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['JWT_EXPIRATION_HOURS'] = int(os.environ.get('JWT_EXPIRATION_HOURS', 24))
-    app.config['ENCRYPTION_KEY'] = os.environ.get('ENCRYPTION_KEY', 'faccpass-encryption-key-32bytes!')
+    app.config['ENCRYPTION_KEY'] = os.environ.get('ENCRYPTION_KEY', 'ttpmorp_pass-encryption-key-32bytes!')
     
     # Configuração LDAP (para integração AD)
     app.config['LDAP_SERVER'] = os.environ.get('LDAP_SERVER', 'ldap://localhost')
@@ -83,7 +83,7 @@ def create_app(config_name=None):
     # Endpoint de health check
     @app.route('/api/health')
     def health_check():
-        return {'status': 'healthy', 'service': 'FaccPass API'}, 200
+        return {'status': 'healthy', 'service': 'ttpmorp_pass API'}, 200
 
     # Criar tabelas do banco de dados e usuário admin padrão
     with app.app_context():

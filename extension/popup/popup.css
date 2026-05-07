@@ -1,4 +1,4 @@
-/* FaccPass Popup Styles */
+/* ttpmorp_pass Popup Styles */
 
 * {
     margin: 0;
@@ -22,19 +22,19 @@ body {
     flex-direction: column;
 }
 
-/* FACC Header */
-.facc-header {
+/* ttpmorp Header */
+.ttpmorp-header {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 12px 16px;
-    background: #00446b;
+    padding: 10px 16px;
+    background: linear-gradient(135deg, #19293b 0%, #015a8d 100%);
 }
 
-.facc-logo-img {
+.ttpmorp-logo-img {
     max-width: 100%;
     height: auto;
-    max-height: 50px;
+    max-height: 70px;
 }
 
 /* Header */
@@ -82,7 +82,7 @@ body {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #00446b 0%, #00446b 100%);
+    background: linear-gradient(135deg, #015a8d 0%, #015a8d 100%);
     color: white;
 }
 
@@ -153,7 +153,7 @@ body {
 .form-group input:focus,
 .form-group textarea:focus {
     outline: none;
-    border-color: #00446b;
+    border-color: #015a8d;
 }
 
 .password-input-group {
@@ -209,13 +209,13 @@ body {
 }
 
 .nav-tab:hover {
-    color: #00446b;
+    color: #015a8d;
     background: rgba(102, 126, 234, 0.1);
 }
 
 .nav-tab.active {
     color: white;
-    background: linear-gradient(135deg, #00446b 0%, #00446b 100%);
+    background: linear-gradient(135deg, #015a8d 0%, #015a8d 100%);
 }
 
 /* Tab Content */
@@ -270,7 +270,7 @@ body {
 .password-icon {
     width: 40px;
     height: 40px;
-    background: linear-gradient(135deg, #00446b 0%, #00446b 100%);
+    background: linear-gradient(135deg, #015a8d 0%, #015a8d 100%);
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -536,7 +536,7 @@ body {
     align-items: center;
     gap: 16px;
     padding: 20px;
-    background: linear-gradient(135deg, #00446b 0%, #005a8d 100%);
+    background: linear-gradient(135deg, #015a8d 0%, #005a8d 100%);
     border-radius: 12px;
     margin-bottom: 20px;
     color: white;
@@ -602,7 +602,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #00446b;
+    color: #015a8d;
     flex-shrink: 0;
 }
 

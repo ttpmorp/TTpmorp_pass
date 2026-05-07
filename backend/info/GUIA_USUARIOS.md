@@ -1,4 +1,4 @@
-# 🔐 FaccPass - Guia de Gerenciamento de Usuários
+# 🔐 ttpmorp_pass - Guia de Gerenciamento de Usuários
 
 ## Métodos para Adicionar Usuários
 
@@ -11,7 +11,7 @@ Você tem **2 opções** para adicionar usuários:
 ### Adicionar um Usuário Comum
 
 ```bash
-cd /home/ttpmorp/Documents/Python/FaccPass
+cd /home/ttpmorp/Documents/Python/ttpmorp_pass
 
 python add_user.py add \
   --username joao.silva \
@@ -156,21 +156,21 @@ O sistema atual é **simplificado** para desenvolvimento. Para produção, você
 # 1. Usuário do Financeiro
 python add_user.py add \
   --username maria.santos \
-  --email maria.santos@facc10.org.br \
+  --email maria.santos@ttpmorp10.org.br \
   --department "Financeiro" \
   --employee-id "FIN001"
 
 # 2. Usuário do RH
 python add_user.py add \
   --username carmen.lucia \
-  --email carmen.lucia@facc10.org.br \
+  --email carmen.lucia@ttpmorp10.org.br \
   --department "RH" \
   --employee-id "RH001"
 
 # 3. Administrador do TI
 python add_user.py add \
   --username pedro.tech \
-  --email pedro.tech@facc10.org.br \
+  --email pedro.tech@ttpmorp10.org.br \
   --department "TI" \
   --employee-id "TI001" \
   --role admin

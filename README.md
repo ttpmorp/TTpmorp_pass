@@ -1,6 +1,6 @@
-# FaccPass - Gerenciador de Senhas Empresarial
+# ttpmorp_pass - Gerenciador de Senhas Empresarial
 
-O FaccPass é um gerenciador de senhas seguro e corporativo com suporte a extensão Chrome, projetado para organizações que precisam gerenciar e compartilhar credenciais de forma segura.
+O ttpmorp_pass é um gerenciador de senhas seguro e corporativo com suporte a extensão Chrome, projetado para organizações que precisam gerenciar e compartilhar credenciais de forma segura.
 
 ## Funcionalidades
 
@@ -42,7 +42,7 @@ O FaccPass é um gerenciador de senhas seguro e corporativo com suporte a extens
 
 1. Clone ou baixe o repositório:
 ```bash
-cd FaccPass
+cd ttpmorp_pass
 ```
 
 2. Execute o script de instalação:
@@ -141,7 +141,7 @@ LDAP_USE_SSL=false
 ### Estrutura do Projeto
 
 ```
-FaccPass/
+ttpmorp_pass/
 ├── backend/           # API Flask
 │   ├── app/
 │   │   ├── models/    # Modelos do banco de dados

@@ -96,7 +96,7 @@ def list_users_without_password():
 def main():
     """Função principal"""
     parser = argparse.ArgumentParser(
-        description='FaccPass - Gerenciamento de Senhas de Usuários',
+        description='ttpmorp_pass - Gerenciamento de Senhas de Usuários',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Exemplos de uso:
@@ -132,7 +132,7 @@ Exemplos de uso:
         return
     
     print("=" * 80)
-    print("FaccPass - Gerenciamento de Senhas")
+    print("ttpmorp_pass - Gerenciamento de Senhas")
     print("=" * 80)
     print()
     

@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "FaccPass - Gerenciador de Senhas Empresarial",
+  "name": "ttpmorp_pass - Gerenciador de Senhas Empresarial",
   "version": "1.0.0",
   "description": "Gerenciador de senhas empresarial seguro para sua organização",
   "permissions": [
@@ -18,9 +18,9 @@
   "action": {
     "default_popup": "popup/popup.html",
     "default_icon": {
-      "16": "icons/facc-inicial.png",
-      "48": "icons/facc-inicial.png",
-      "128": "icons/facc-inicial.png"
+      "16": "icons/ttpmorp-inicial.png",
+      "48": "icons/ttpmorp-inicial.png",
+      "128": "icons/ttpmorp-inicial.png"
     }
   },
   "background": {
@@ -28,20 +28,28 @@
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content/content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/content.js"
+      ],
       "run_at": "document_end"
     }
   ],
   "icons": {
-    "16": "icons/facc-inicial.png",
-    "48": "icons/facc-inicial.png",
-    "128": "icons/facc-inicial.png"
+    "16": "icons/ttpmorp-inicial.png",
+    "48": "icons/ttpmorp-inicial.png",
+    "128": "icons/ttpmorp-inicial.png"
   },
   "web_accessible_resources": [
     {
-      "resources": ["icons/*"],
-      "matches": ["<all_urls>"]
+      "resources": [
+        "icons/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ]
 }

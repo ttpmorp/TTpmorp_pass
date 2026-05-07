@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script para adicionar usuários ao FaccPass via linha de comando
+Script para adicionar usuários ao ttpmorp_pass via linha de comando
 """
 
 import os
@@ -118,7 +118,7 @@ def delete_user(user_id):
 def main():
     """Função principal"""
     parser = argparse.ArgumentParser(
-        description='FaccPass - Gerenciamento de Usuários',
+        description='ttpmorp_pass - Gerenciamento de Usuários',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Exemplos de uso:
@@ -161,7 +161,7 @@ Exemplos de uso:
         return
     
     print("=" * 80)
-    print("FaccPass - Gerenciamento de Usuários")
+    print("ttpmorp_pass - Gerenciamento de Usuários")
     print("=" * 80)
     
     if args.command == 'add':

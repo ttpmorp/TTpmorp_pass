@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# Script de Instalação do FaccPass
-# Este script configura o gerenciador de senhas FaccPass
+# Script de Instalação do ttpmorp_pass
+# Este script configura o gerenciador de senhas ttpmorp_pass
 
 echo "=========================================="
-echo "FaccPass - Gerenciador de Senhas Empresarial"
+echo "ttpmorp_pass - Gerenciador de Senhas Empresarial"
 echo "Script de Instalação"
 echo "=========================================="
 echo ""
@@ -92,9 +92,9 @@ echo "  mysql -u root -p < database/schema.sql"
 echo ""
 echo "Ou crie manualmente o banco de dados e usuário:"
 echo ""
-echo "  CREATE DATABASE faccpass CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-echo "  CREATE USER 'faccpass_user'@'localhost' IDENTIFIED BY 'faccpass_password';"
-echo "  GRANT ALL PRIVILEGES ON faccpass.* TO 'faccpass_user'@'localhost';"
+echo "  CREATE DATABASE ttpmorp_pass CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+echo "  CREATE USER 'ttpmorp_pass_user'@'localhost' IDENTIFIED BY 'ttpmorp_pass_password';"
+echo "  GRANT ALL PRIVILEGES ON ttpmorp_pass.* TO 'ttpmorp_pass_user'@'localhost';"
 echo "  FLUSH PRIVILEGES;"
 echo ""
 

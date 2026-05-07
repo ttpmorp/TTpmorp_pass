@@ -1,4 +1,4 @@
-# 🔐 Sistema de Senhas - FaccPass
+# 🔐 Sistema de Senhas - ttpmorp_pass
 
 ## ✅ Funcionalidades Implementadas
 
@@ -46,7 +46,7 @@ if user.check_password('senha_digitada'):
 
 #### Resetar senha para username:
 ```bash
-cd /home/ttpmorp/Documents/Python/FaccPass
+cd /home/ttpmorp/Documents/Python/ttpmorp_pass
 source venv/bin/activate
 
 # Resetar - senha volta a ser igual ao username
@@ -312,7 +312,7 @@ O sistema adiciona automaticamente as colunas necessárias:
 ### Migração Manual (se necessário)
 
 ```bash
-cd /home/ttpmorp/Documents/Python/FaccPass
+cd /home/ttpmorp/Documents/Python/ttpmorp_pass
 source venv/bin/activate
 python migrate_db.py
 ```

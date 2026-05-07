@@ -57,7 +57,7 @@ def migrate_database():
 
 if __name__ == '__main__':
     print("=" * 80)
-    print("FaccPass - Migração do Banco de Dados")
+    print("ttpmorp_pass - Migração do Banco de Dados")
     print("=" * 80)
     print()
     

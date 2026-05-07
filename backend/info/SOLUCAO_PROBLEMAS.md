@@ -18,13 +18,13 @@ ps aux | grep "python run.py" | grep -v grep
 
 #### Se NÃO estiver rodando, iniciar:
 ```bash
-cd /home/ttpmorp/Documents/Python/FaccPass/backend
+cd /home/ttpmorp/Documents/Python/ttpmorp_pass/backend
 python run.py
 ```
 
 **Deve aparecer:**
 ```
-Iniciando API FaccPass em 0.0.0.0:5000
+Iniciando API ttpmorp_pass em 0.0.0.0:5000
  * Running on http://127.0.0.1:5000
 ```
 
@@ -55,7 +55,7 @@ curl -X POST http://localhost:5000/api/auth/login \
 Após modificar arquivos da extensão, você DEVE recarregar:
 
 1. Abra `chrome://extensions/`
-2. Encontre a extensão **FaccPass**
+2. Encontre a extensão **ttpmorp_pass**
 3. Clique no botão **⟳ Recarregar** (ícone de refresh)
 4. Feche e abra a extensão novamente
 
@@ -112,11 +112,11 @@ Se nada funcionar:
 
 1. **Remover extensão:**
    - `chrome://extensions/`
-   - Clique em **Remover** no FaccPass
+   - Clique em **Remover** no ttpmorp_pass
 
 2. **Reinstalar:**
    - Clique em **Carregar sem compactação**
-   - Selecione a pasta: `/home/ttpmorp/Documents/Python/FaccPass/extension`
+   - Selecione a pasta: `/home/ttpmorp/Documents/Python/ttpmorp_pass/extension`
 
 3. **Recarregar:**
    - Clique no ícone da extensão
@@ -168,7 +168,7 @@ Se nada funcionar:
 #### Solução:
 ```bash
 # Terminal 1 - Iniciar servidor
-cd /home/ttpmorp/Documents/Python/FaccPass/backend
+cd /home/ttpmorp/Documents/Python/ttpmorp_pass/backend
 python run.py
 
 # Terminal 2 - Testar
@@ -218,7 +218,7 @@ O servidor Flask é o backend que processa todas as requisições da extensão. 
 
 ```bash
 # Abra um terminal e deixe rodando:
-cd /home/ttpmorp/Documents/Python/FaccPass/backend
+cd /home/ttpmorp/Documents/Python/ttpmorp_pass/backend
 python run.py
 
 # NÃO FECHE ESTE TERMINAL enquanto usar a extensão!
