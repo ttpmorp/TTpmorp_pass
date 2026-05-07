@@ -1,6 +1,8 @@
-# ttpmorp_pass - Gerenciador de Senhas Empresarial
+# TTpmorp_pass - Gerenciador de Senhas Empresarial
 
 O ttpmorp_pass é um gerenciador de senhas seguro e corporativo com suporte a extensão Chrome, projetado para organizações que precisam gerenciar e compartilhar credenciais de forma segura.
+
+<img width="1920" height="1080" alt="Design sem nome" src="https://github.com/user-attachments/assets/226d9286-b120-4550-9df2-8dcfac1a88b3" />
 
 ## Funcionalidades
 
@@ -168,8 +170,8 @@ pytest tests/
 
 ## Licença
 
-Este software é proprietário para uso empresarial.
+
 
 ## Suporte
 
-Para suporte e dúvidas, entre em contato com o administrador de TI.
+
