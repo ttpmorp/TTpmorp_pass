@@ -7,7 +7,7 @@
 O admin reseta a senha para o próprio username do usuário.
 
 ```bash
-cd /home/ttpmorp/Documents/Python/ttpmorp_pass
+cd <diretorio-do-projeto>
 source venv/bin/activate
 
 # Resetar senha
@@ -92,7 +92,7 @@ must_change_password: True
 ### 6️⃣ Usuário troca a senha
 ```bash
 # Via API
-curl -X POST http://localhost:5000/api/auth/change-password \
+curl -X POST http://localhost:5011/api/auth/change-password \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer TOKEN" \
   -d '{
@@ -176,14 +176,14 @@ Usuários que precisam definir/trocar senha: 3
 
 ID: 1
    Username: suporte
-   Email: suporte@ttpmorp10.org.br
+   Email: suporte@ArcVault10.org.br
    Department: TI
    Must Change Password: Não
 --------------------------------------------------------------------------------
 
 ID: 2
    Username: julia.santos
-   Email: julia.santos@ttpmorp10.org.br
+   Email: julia.santos@ArcVault10.org.br
    Department: TI
    Must Change Password: Sim
 --------------------------------------------------------------------------------

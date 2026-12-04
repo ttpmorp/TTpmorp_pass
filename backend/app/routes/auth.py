@@ -118,55 +118,74 @@ def get_current_user():
 @require_auth
 def register_user():
     """
-    Registrar novo usuário (apenas para admins)
+    Registrar novo usuário (apenas para superadmin)
     
     Corpo da Requisição:
         - username: Nome de usuário (obrigatório)
         - email: Email do usuário (obrigatório)
-        - employee_id: ID do funcionário (opcional)
-        - department: Departamento (opcional)
-        - role: Papel do usuário - 'user' ou 'admin' (opcional, padrão: 'user')
+        - sector_id: ID do setor (opcional)
+        - role: Papel do usuário - 'viewer', 'admin' ou 'superadmin' (opcional, padrão: 'viewer')
     
     Cabeçalhos:
-        - Authorization: Bearer <token> (deve ser admin)
+        - Authorization: Bearer <token> (deve ser superadmin)
     
     Retorna:
         - user: Informações do usuário criado
     """
-    # Verificar se o usuário atual é admin
     current_user = User.query.get(request.user_id)
-    if not current_user or current_user.role != 'admin':
-        return jsonify({'error': 'Apenas administradores podem criar usuários'}), 403
-    
+    if not current_user or current_user.role not in ('superadmin', 'mestre'):
+        return jsonify({'error': 'Apenas superadministradores podem criar usuários'}), 403
+
     data = request.get_json()
-    
     if not data:
         return jsonify({'error': 'Nenhum dado fornecido'}), 400
-    
+
     username = data.get('username')
     email = data.get('email')
-    
     if not username or not email:
         return jsonify({'error': 'Nome de usuário e email são obrigatórios'}), 400
-    
-    # Verificar se usuário já existe
+
     if User.query.filter_by(username=username).first():
         return jsonify({'error': 'Nome de usuário já existe'}), 409
-    
     if User.query.filter_by(email=email).first():
         return jsonify({'error': 'Email já está em uso'}), 409
-    
-    # Criar novo usuário
+
+    role = data.get('role', 'viewer')
+
+    if role == 'superadmin' and current_user.role != 'mestre':
+        return jsonify({'error': 'Apenas o mestre pode criar superadministradores'}), 403
+
+    from app.models.sector import Sector
+    from app.models.sector_access import UserSectorAccess
+
+    sector_id = data.get('sector_id')
+
+    # Superadmin sempre ganha setor pessoal proprio + acesso ao TI
+    if role == 'superadmin':
+        personal = Sector(name=username, description=f'Senhas pessoais de {username}')
+        db.session.add(personal)
+        db.session.commit()
+        sector_id = personal.id
+
+        ti_sector = Sector.query.filter_by(name='TI').first()
+        extra_sectors = [ti_sector.id] if ti_sector and ti_sector.id != sector_id else []
+    else:
+        extra_sectors = data.get('extra_sector_ids', [])
+
     new_user = User(
         username=username,
         email=email,
-        employee_id=data.get('employee_id'),
-        department=data.get('department'),
-        role=data.get('role', 'user')
+        sector_id=sector_id,
+        role=role
     )
-    
     db.session.add(new_user)
     db.session.commit()
+
+    for sid in extra_sectors:
+        access = UserSectorAccess(user_id=new_user.id, sector_id=sid)
+        db.session.add(access)
+    if extra_sectors:
+        db.session.commit()
     
     # Registrar ação
     AuditLog.log_action(
@@ -195,10 +214,9 @@ def list_users():
     Retorna:
         - users: Lista de usuários
     """
-    # Verificar se o usuário atual é admin
     current_user = User.query.get(request.user_id)
-    if not current_user or current_user.role != 'admin':
-        return jsonify({'error': 'Apenas administradores podem listar usuários'}), 403
+    if not current_user or current_user.role not in ('superadmin', 'mestre'):
+        return jsonify({'error': 'Apenas superadministradores podem listar usuários'}), 403
     
     users = User.query.order_by(User.username).all()
     
@@ -210,51 +228,46 @@ def list_users():
 @require_auth
 def update_user(user_id):
     """
-    Atualizar informações de um usuário (apenas para admins)
+    Atualizar informações de um usuário (apenas para superadmin)
     
     Corpo da Requisição:
         - email: Email do usuário (opcional)
-        - employee_id: ID do funcionário (opcional)
-        - department: Departamento (opcional)
+        - sector_id: ID do setor (opcional)
         - role: Papel do usuário (opcional)
         - is_active: Status ativo/inativo (opcional)
     
     Cabeçalhos:
-        - Authorization: Bearer <token> (deve ser admin)
+        - Authorization: Bearer <token> (deve ser superadmin)
     
     Retorna:
         - user: Informações do usuário atualizado
     """
-    # Verificar se o usuário atual é admin
     current_user = User.query.get(request.user_id)
-    if not current_user or current_user.role != 'admin':
-        return jsonify({'error': 'Apenas administradores podem atualizar usuários'}), 403
-    
+    if not current_user or current_user.role not in ('superadmin', 'mestre'):
+        return jsonify({'error': 'Apenas superadministradores podem atualizar usuários'}), 403
+
     user = User.query.get(user_id)
     if not user:
         return jsonify({'error': 'Usuário não encontrado'}), 404
-    
+
     data = request.get_json()
     if not data:
         return jsonify({'error': 'Nenhum dado fornecido'}), 400
-    
-    # Atualizar campos
+
     if 'email' in data:
-        # Verificar se email já existe
         existing = User.query.filter_by(email=data['email']).first()
         if existing and existing.id != user_id:
             return jsonify({'error': 'Email já está em uso'}), 409
         user.email = data['email']
-    
-    if 'employee_id' in data:
-        user.employee_id = data['employee_id']
-    
-    if 'department' in data:
-        user.department = data['department']
-    
+
+    if 'sector_id' in data:
+        user.sector_id = data['sector_id']
+
     if 'role' in data:
+        if data['role'] == 'superadmin' and current_user.role != 'mestre':
+            return jsonify({'error': 'Apenas o mestre pode definir papel superadmin'}), 403
         user.role = data['role']
-    
+
     if 'is_active' in data:
         user.is_active = data['is_active']
     
@@ -287,19 +300,24 @@ def delete_user(user_id):
     Retorna:
         - success: True se excluído
     """
-    # Verificar se o usuário atual é admin
     current_user = User.query.get(request.user_id)
-    if not current_user or current_user.role != 'admin':
-        return jsonify({'error': 'Apenas administradores podem excluir usuários'}), 403
-    
-    # Não permitir excluir a si mesmo
-    if user_id == request.user_id:
-        return jsonify({'error': 'Não é possível excluir sua própria conta'}), 400
-    
+    if not current_user or current_user.role not in ('superadmin', 'mestre'):
+        return jsonify({'error': 'Apenas superadministradores podem excluir usuários'}), 403
+
     user = User.query.get(user_id)
     if not user:
         return jsonify({'error': 'Usuário não encontrado'}), 404
-    
+
+    if user.role == 'mestre':
+        return jsonify({'error': 'Não é possível excluir o mestre'}), 403
+
+    if user.role == 'superadmin' and current_user.role != 'mestre':
+        return jsonify({'error': 'Apenas o mestre pode excluir superadministradores'}), 403
+
+    # Não permitir excluir a si mesmo
+    if user_id == request.user_id:
+        return jsonify({'error': 'Não é possível excluir sua própria conta'}), 400
+
     username = user.username
     db.session.delete(user)
     db.session.commit()
@@ -396,9 +414,8 @@ def reset_password(user_id):
         - success: True se resetado
         - temporary_password: Senha temporária (igual ao username)
     """
-    # Verificar se o usuário atual é admin
     current_user = User.query.get(request.user_id)
-    if not current_user or current_user.role != 'admin':
+    if not current_user or current_user.role not in ('admin', 'superadmin', 'mestre'):
         return jsonify({'error': 'Apenas administradores podem resetar senhas'}), 403
     
     user = User.query.get(user_id)
@@ -442,9 +459,8 @@ def set_temporary_password(user_id):
     Retorna:
         - success: True se definida
     """
-    # Verificar se o usuário atual é admin
     current_user = User.query.get(request.user_id)
-    if not current_user or current_user.role != 'admin':
+    if not current_user or current_user.role not in ('admin', 'superadmin', 'mestre'):
         return jsonify({'error': 'Apenas administradores podem definir senhas temporárias'}), 403
     
     user = User.query.get(user_id)
@@ -479,3 +495,66 @@ def set_temporary_password(user_id):
         'message': f'Senha temporária definida para {user.username}',
         'note': 'O usuário deverá trocar a senha no próximo login'
     }), 200
+
+@auth_bp.route('/sector-access', methods=['GET'])
+@require_auth
+def list_sector_access():
+    from app.models.sector_access import UserSectorAccess
+    from app.models.sector import Sector
+    accesses = UserSectorAccess.query.filter_by(user_id=request.user_id).all()
+    result = []
+    for a in accesses:
+        s = db.session.get(Sector, a.sector_id)
+        result.append({
+            'id': a.id,
+            'sector_id': a.sector_id,
+            'sector_name': s.name if s else 'N/A',
+            'granted_at': a.granted_at.isoformat() if a.granted_at else None
+        })
+    return jsonify({'sector_access': result}), 200
+
+@auth_bp.route('/sector-access', methods=['POST'])
+@require_auth
+def grant_sector_access():
+    if request.user_role not in ('admin', 'superadmin'):
+        return jsonify({'error': 'Apenas administradores podem conceder acesso a setores'}), 403
+    data = request.get_json()
+    if not data or not data.get('user_id') or not data.get('sector_id'):
+        return jsonify({'error': 'user_id e sector_id são obrigatórios'}), 400
+    from app.models.sector_access import UserSectorAccess
+    existing = UserSectorAccess.query.filter_by(
+        user_id=data['user_id'], sector_id=data['sector_id']
+    ).first()
+    if existing:
+        return jsonify({'error': 'Acesso já concedido'}), 409
+    access = UserSectorAccess(user_id=data['user_id'], sector_id=data['sector_id'])
+    db.session.add(access)
+    db.session.commit()
+    AuditLog.log_action(
+        user_id=request.user_id,
+        action='GRANT_SECTOR_ACCESS',
+        ip_address=request.remote_addr,
+        user_agent=request.headers.get('User-Agent'),
+        details=f'Acesso ao setor {data["sector_id"]} concedido ao usuário {data["user_id"]}'
+    )
+    return jsonify({'success': True, 'message': 'Acesso concedido'}), 201
+
+@auth_bp.route('/sector-access/<int:access_id>', methods=['DELETE'])
+@require_auth
+def revoke_sector_access(access_id):
+    if request.user_role not in ('admin', 'superadmin'):
+        return jsonify({'error': 'Apenas administradores podem revogar acesso a setores'}), 403
+    from app.models.sector_access import UserSectorAccess
+    access = UserSectorAccess.query.get(access_id)
+    if not access:
+        return jsonify({'error': 'Acesso não encontrado'}), 404
+    db.session.delete(access)
+    db.session.commit()
+    AuditLog.log_action(
+        user_id=request.user_id,
+        action='REVOKE_SECTOR_ACCESS',
+        ip_address=request.remote_addr,
+        user_agent=request.headers.get('User-Agent'),
+        details=f'Acesso revogado: {access_id}'
+    )
+    return jsonify({'success': True, 'message': 'Acesso revogado'}), 200

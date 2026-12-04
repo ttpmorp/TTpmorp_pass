@@ -36,8 +36,7 @@ def get_logs():
     
     query = AuditLog.query
     
-    # Filtrar por usuário, a menos que seja admin
-    if request.user_role != 'admin':
+    if request.user_role != 'superadmin':
         query = query.filter_by(user_id=user_id)
     
     if action:

@@ -1,73 +1,161 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ttpmorp_pass</title>
+    <title>ArcVault</title>
     <link rel="stylesheet" href="popup.css">
 </head>
-
 <body>
     <div class="container">
-        <!-- Cabeçalho ttpmorp -->
-        <header class="ttpmorp-header">
-            <img src="../icons/ttpmorp-logo.png" alt="ttpmorp" class="ttpmorp-logo-img">
+        <!-- =========================================================
+             BARRA DE MARCA
+             ========================================================= -->
+        <header class="brand-bar">
+            <div class="brand">
+                <img src="../icons/arcvault-badge.png" alt="ArcVault" class="brand-mark">
+                <div class="brand-text">
+                    <span class="brand-name">ArcVault</span>
+                    <span class="brand-sub">Secure Credential Suite</span>
+                </div>
+            </div>
+            <div class="status-chip" id="statusChip" data-state="busy">
+                <span class="status-dot"></span>
+                <span class="status-label" id="statusLabel">CONECTANDO</span>
+            </div>
         </header>
 
-        <!-- Tela de Login -->
-        <div id="loginView" class="view">
-            <div class="login-form">
-                <h2>Entrar</h2>
-                <div class="form-group">
-                    <label for="loginUsername">Usuário</label>
-                    <input type="text" id="loginUsername" placeholder="Digite seu usuário">
-                </div>
-                <div class="form-group">
-                    <label for="loginPassword">Senha</label>
-                    <input type="password" id="loginPassword" placeholder="Digite sua senha">
-                </div>
-                <button id="loginBtn" class="btn btn-primary">Entrar</button>
+        <!-- =========================================================
+             TELA DE LOGIN
+             ========================================================= -->
+        <div id="loginView" class="view view--auth">
+            <div class="auth-card">
+                <span class="auth-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    Cofre Selado
+                </span>
+
+                <h2 class="auth-title">Acesso Seguro</h2>
+                <p class="auth-desc">Autentique-se para acessar o cofre de credenciais da sua organização.</p>
+
+                <form id="loginForm" autocomplete="off">
+                    <div class="form-group">
+                        <label for="loginUsername">Usuário</label>
+                        <input type="text" id="loginUsername" placeholder="digite seu usuário" autocomplete="username" spellcheck="false">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Senha</label>
+                        <div class="password-input-group">
+                            <input type="password" id="loginPassword" placeholder="digite sua senha" autocomplete="current-password">
+                            <button type="button" id="toggleLoginPassword" class="btn-icon" title="Mostrar senha">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <button id="loginBtn" class="btn btn-primary btn-block" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                            <polyline points="10 17 15 12 10 7"></polyline>
+                            <line x1="15" y1="12" x2="3" y2="12"></line>
+                        </svg>
+                        Entrar no Cofre
+                    </button>
+                </form>
+
                 <div id="loginError" class="error-message"></div>
+
+                <div class="auth-foot">
+                    <span>AES-256</span><i class="dot"></i>
+                    <span>JWT</span><i class="dot"></i>
+                    <span>SETORES</span>
+                </div>
             </div>
         </div>
 
-        <!-- Tela Principal -->
+        <!-- =========================================================
+             TELA PRINCIPAL
+             ========================================================= -->
         <div id="mainView" class="view" style="display: none;">
-            <!-- Navegação -->
+            <!-- Navegacao -->
             <nav class="nav-tabs">
-                <button class="nav-tab active" data-tab="passwords">Senhas</button>
-                <button class="nav-tab" data-tab="add">Adicionar</button>
-                <button class="nav-tab" data-tab="generator">Gerador</button>
-                <button class="nav-tab" data-tab="profile">Perfil</button>
+                <button class="nav-tab active" data-tab="passwords">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="10" width="18" height="11" rx="2"></rect>
+                        <path d="M7 10V6a5 5 0 0 1 10 0v4"></path>
+                        <circle cx="12" cy="15.5" r="1.4"></circle>
+                    </svg>
+                    <span>Cofre</span>
+                </button>
+                <button class="nav-tab" data-tab="add">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2l8 4v6c0 5-3.4 9.3-8 10-4.6-.7-8-5-8-10V6l8-4z"></path>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    <span>Nova</span>
+                </button>
+                <button class="nav-tab" data-tab="admin" id="adminTabBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M19 8v6"></path>
+                        <path d="M22 11h-6"></path>
+                    </svg>
+                    <span>Equipe</span>
+                </button>
+                <button class="nav-tab" data-tab="profile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"></path>
+                    </svg>
+                    <span>Perfil</span>
+                </button>
             </nav>
 
-            <!-- Aba de Senhas -->
+            <!-- ======================= ABA: COFRE ======================= -->
             <div id="passwordsTab" class="tab-content active">
                 <div class="search-box">
-                    <input type="text" id="searchPasswords" placeholder="Pesquisar senhas...">
+                    <div class="search-field">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="searchPasswords" placeholder="Pesquisar no cofre..." spellcheck="false">
+                    </div>
                     <button id="refreshBtn" class="btn-icon" title="Atualizar">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="23 4 23 10 17 10"></polyline>
                             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
                         </svg>
                     </button>
                 </div>
                 <div id="passwordsList" class="passwords-list">
-                    <div class="empty-state">Nenhuma senha salva ainda</div>
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="10" width="18" height="11" rx="2"></rect>
+                            <path d="M7 10V6a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Nenhuma credencial salva ainda</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Aba de Adicionar Senha -->
+            <!-- ======================= ABA: NOVA ======================= -->
             <div id="addTab" class="tab-content">
-                <form id="addPasswordForm">
+                <div class="section-title">Nova credencial</div>
+                <form id="addPasswordForm" autocomplete="off">
                     <div class="form-group">
-                        <label for="siteName">Nome do Site *</label>
+                        <label for="siteName">Nome do site *</label>
                         <input type="text" id="siteName" required placeholder="ex: Gmail">
                     </div>
                     <div class="form-group">
-                        <label for="siteUrl">URL do Site</label>
+                        <label for="siteUrl">URL do site</label>
                         <input type="url" id="siteUrl" placeholder="https://gmail.com">
                     </div>
                     <div class="form-group">
@@ -78,11 +166,15 @@
                         <label for="sitePassword">Senha *</label>
                         <div class="password-input-group">
                             <input type="password" id="sitePassword" required>
-                            <button type="button" id="togglePassword" class="btn-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
+                            <button type="button" id="togglePassword" class="btn-icon" title="Mostrar senha">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                            <button type="button" id="openGeneratorBtn" class="btn-icon" title="Gerar senha segura">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                                 </svg>
                             </button>
                         </div>
@@ -91,28 +183,34 @@
                         <label for="siteNotes">Observações</label>
                         <textarea id="siteNotes" rows="2" placeholder="Notas adicionais..."></textarea>
                     </div>
-                    <button type="submit" class="btn btn-primary">Salvar Senha</button>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        Salvar no Cofre
+                    </button>
                 </form>
                 <div id="addPasswordError" class="error-message"></div>
                 <div id="addPasswordSuccess" class="success-message"></div>
             </div>
 
-            <!-- Aba de Gerador de Senha -->
+            <!-- ======================= ABA: GERADOR ======================= -->
             <div id="generatorTab" class="tab-content">
                 <div class="generator-section">
                     <div class="generated-password">
-                        <input type="text" id="generatedPassword" readonly>
+                        <input type="text" id="generatedPassword" readonly spellcheck="false">
                         <button id="copyGenerated" class="btn-icon" title="Copiar">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
                                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                             </svg>
                         </button>
                     </div>
                     <div class="generator-options">
                         <div class="option">
-                            <label for="passwordLength">Comprimento: <span id="lengthValue">16</span></label>
+                            <label for="passwordLength">Comprimento: <span id="lengthValue" class="mono-accent">16</span></label>
                             <input type="range" id="passwordLength" min="8" max="64" value="16">
                         </div>
                         <div class="option checkbox">
@@ -132,42 +230,111 @@
                             <label for="includeSymbols">Símbolos (!@#$%)</label>
                         </div>
                     </div>
-                    <button id="generateBtn" class="btn btn-primary">Gerar Senha</button>
+                    <button id="generateBtn" class="btn btn-primary btn-block">Gerar Senha</button>
+                    <button id="useGeneratedBtn" class="btn btn-secondary btn-block" style="margin-top:8px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Usar esta senha
+                    </button>
                 </div>
             </div>
 
-            <!-- Aba de Perfil -->
+            <!-- ======================= ABA: EQUIPE ======================= -->
+            <div id="adminTab" class="tab-content">
+                <div class="admin-section">
+                    <div class="section-title">Criar usuário</div>
+                    <form id="createUserForm" autocomplete="off">
+                        <div class="form-group">
+                            <label for="newUsername">Nome de usuário *</label>
+                            <input type="text" id="newUsername" required placeholder="ex: Julia">
+                        </div>
+                        <div class="form-group">
+                            <label for="newEmail">Email *</label>
+                            <input type="email" id="newEmail" required placeholder="julia@facc10.org.br">
+                        </div>
+                        <div class="form-group">
+                            <label for="newSector">Setor *</label>
+                            <select id="newSector" required>
+                                <option value="">Selecione um setor</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newRole">Tipo de usuário *</label>
+                            <select id="newRole" required>
+                                <option value="viewer">Visualizador — apenas consultar</option>
+                                <option value="admin">Gestor — criar, editar e excluir</option>
+                                <option value="superadmin" class="role-mestre-only" style="display:none">Super Admin — acesso total</option>
+                                <option value="mestre" class="role-mestre-only" style="display:none">Mestre — controle total</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <line x1="19" y1="8" x2="19" y2="14"></line>
+                                <line x1="22" y1="11" x2="16" y2="11"></line>
+                            </svg>
+                            Criar Usuário
+                        </button>
+                    </form>
+                    <div id="createUserError" class="error-message"></div>
+                    <div id="createUserSuccess" class="success-message"></div>
+                </div>
+
+                <hr class="divider">
+
+                <div class="admin-section">
+                    <div class="section-title">
+                        Usuários do sistema
+                        <span class="spacer"></span>
+                        <button id="refreshUsersBtn" class="btn-icon" title="Atualizar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="usersList" class="users-list">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                            </svg>
+                            <span>Nenhum usuário encontrado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================= ABA: PERFIL ======================= -->
             <div id="profileTab" class="tab-content">
                 <div class="profile-section">
                     <div class="profile-header">
                         <div class="profile-avatar" id="profileAvatar">A</div>
                         <div class="profile-info">
                             <h3 id="profileName">Admin</h3>
-                            <p class="profile-role" id="profileRole">Administrador</p>
+                            <p class="profile-role" id="profileRole">Super Admin</p>
                         </div>
                     </div>
 
                     <div class="profile-details">
                         <div class="profile-item">
                             <div class="profile-item-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path
-                                        d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
-                                    </path>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
                                     <polyline points="22,6 12,13 2,6"></polyline>
                                 </svg>
                             </div>
                             <div class="profile-item-content">
                                 <label>Email</label>
-                                <span id="profileEmail">admin@empresa.com</span>
+                                <span id="profileEmail">julia@facc10.org.br</span>
                             </div>
                         </div>
 
                         <div class="profile-item">
                             <div class="profile-item-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="12" cy="7" r="4"></circle>
                                 </svg>
@@ -180,126 +347,154 @@
 
                         <div class="profile-item">
                             <div class="profile-item-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="7" width="20" height="14" rx="2"></rect>
                                     <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                                 </svg>
                             </div>
                             <div class="profile-item-content">
-                                <label>Departamento</label>
-                                <span id="profileDepartment">TI</span>
+                                <label>Setor</label>
+                                <span id="profileSector">TI</span>
                             </div>
                         </div>
 
                         <div class="profile-item">
                             <div class="profile-item-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                                     <polyline points="9 22 9 12 15 12 15 22"></polyline>
                                 </svg>
                             </div>
                             <div class="profile-item-content">
-                                <label>Empresa</label>
-                                <span id="profileCompany">ttpmorp10</span>
+                                <label>Organização</label>
+                                <span id="profileCompany">ARCVault</span>
                             </div>
                         </div>
 
                         <div class="profile-item">
                             <div class="profile-item-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="10"></circle>
                                     <polyline points="12 6 12 12 16 14"></polyline>
                                 </svg>
                             </div>
                             <div class="profile-item-content">
-                                <label>Último Login</label>
+                                <label>Último login</label>
                                 <span id="profileLastLogin">-</span>
                             </div>
                         </div>
                     </div>
 
-                    <button id="changePasswordBtn" class="btn btn-secondary btn-change-password">Trocar Senha</button>
-                    <button id="logoutBtn" class="btn btn-danger btn-logout">Sair da Conta</button>
+                    <button id="changePasswordBtn" class="btn btn-secondary btn-block">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        Trocar Senha
+                    </button>
+
+                    <!-- Servidor da API -->
+                    <div class="panel-server">
+                        <div class="section-title">Servidor</div>
+                        <div class="server-row">
+                            <input type="text" id="serverUrlInput" spellcheck="false"
+                                   placeholder="http://localhost:5011" aria-label="Endereco do servidor ArcVault">
+                            <button id="saveServerBtn" class="btn btn-secondary btn-server" title="Testar e salvar">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="server-hint" id="serverHint">
+                            Endereco da API ArcVault. Detectado automaticamente; ajuste se o servidor mudou.
+                        </p>
+                    </div>
+
+                    <button id="logoutBtn" class="btn btn-danger btn-block">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        Sair da Conta
+                    </button>
                 </div>
             </div>
         </div>
 
-        <!-- Modal de Detalhes da Senha -->
+        <!-- =========================================================
+             MODAL: DETALHES DA CREDENCIAL
+             ========================================================= -->
         <div id="passwordModal" class="modal" style="display: none;">
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 id="modalSiteName"></h3>
-                    <button id="closeModal" class="btn-icon">&times;</button>
+                    <button id="closeModal" class="btn-icon" title="Fechar">&times;</button>
                 </div>
                 <div class="modal-body">
                     <div class="detail-row">
-                        <label>URL:</label>
+                        <label>URL</label>
                         <span id="modalSiteUrl"></span>
                     </div>
                     <div class="detail-row">
-                        <label>Usuário:</label>
+                        <label>Usuário</label>
                         <div class="copy-field">
                             <span id="modalUsername"></span>
-                            <button class="btn-icon copy-btn" data-field="username">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <button class="btn-icon copy-btn" data-field="username" title="Copiar usuário">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
                                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                                 </svg>
                             </button>
                         </div>
                     </div>
                     <div class="detail-row">
-                        <label>Senha:</label>
+                        <label>Senha</label>
                         <div class="copy-field">
-                            <input type="password" id="modalPassword" readonly>
-                            <button id="toggleModalPassword" class="btn-icon">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
+                            <input type="password" id="modalPassword" readonly spellcheck="false">
+                            <button id="toggleModalPassword" class="btn-icon" title="Mostrar senha">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
                             </button>
-                            <button class="btn-icon copy-btn" data-field="password">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <button class="btn-icon copy-btn" data-field="password" title="Copiar senha">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
                                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                                 </svg>
                             </button>
                         </div>
                     </div>
                     <div class="detail-row" id="modalNotesRow" style="display: none;">
-                        <label>Observações:</label>
+                        <label>Observações</label>
                         <p id="modalNotes"></p>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button id="fillPasswordBtn" class="btn btn-primary">Preencher na Página</button>
+                    <button id="fillPasswordBtn" class="btn btn-primary">Preencher</button>
                     <button id="editPasswordBtn" class="btn btn-secondary">Editar</button>
                     <button id="deletePasswordBtn" class="btn btn-danger">Excluir</button>
                 </div>
             </div>
         </div>
 
-        <!-- Modal de Troca de Senha -->
+        <!-- =========================================================
+             MODAL: TROCA DE SENHA
+             ========================================================= -->
         <div id="changePasswordModal" class="modal" style="display: none;">
             <div class="modal-content">
                 <div class="modal-header">
                     <h3>Trocar Senha</h3>
-                    <button id="closeChangePasswordModal" class="btn-icon">&times;</button>
+                    <button id="closeChangePasswordModal" class="btn-icon" title="Fechar">&times;</button>
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="currentPassword">Senha Atual *</label>
+                        <label for="currentPassword">Senha atual *</label>
                         <div class="password-input-group">
-                            <input type="password" id="currentPassword" placeholder="Digite sua senha atual">
-                            <button type="button" id="toggleCurrentPassword" class="btn-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
+                            <input type="password" id="currentPassword" placeholder="digite sua senha atual" autocomplete="current-password">
+                            <button type="button" id="toggleCurrentPassword" class="btn-icon" title="Mostrar senha">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
@@ -307,26 +502,24 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="newPassword">Nova Senha *</label>
+                        <label for="newPassword">Nova senha *</label>
                         <div class="password-input-group">
-                            <input type="password" id="newPassword" placeholder="Digite a nova senha">
-                            <button type="button" id="toggleNewPassword" class="btn-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
+                            <input type="password" id="newPassword" placeholder="digite a nova senha" autocomplete="new-password">
+                            <button type="button" id="toggleNewPassword" class="btn-icon" title="Mostrar senha">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
                             </button>
                         </div>
-                        <small class="password-hint">Mínimo 6 caracteres</small>
+                        <small class="password-hint">mínimo de 6 caracteres</small>
                     </div>
                     <div class="form-group">
-                        <label for="confirmNewPassword">Confirmar Nova Senha *</label>
+                        <label for="confirmNewPassword">Confirmar nova senha *</label>
                         <div class="password-input-group">
-                            <input type="password" id="confirmNewPassword" placeholder="Confirme a nova senha">
-                            <button type="button" id="toggleConfirmPassword" class="btn-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
+                            <input type="password" id="confirmNewPassword" placeholder="confirme a nova senha" autocomplete="new-password">
+                            <button type="button" id="toggleConfirmPassword" class="btn-icon" title="Mostrar senha">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
@@ -338,26 +531,28 @@
                 </div>
                 <div class="modal-footer">
                     <button id="cancelChangePassword" class="btn btn-secondary">Cancelar</button>
-                    <button id="submitChangePassword" class="btn btn-primary">Trocar Senha</button>
+                    <button id="submitChangePassword" class="btn btn-primary">Confirmar</button>
                 </div>
             </div>
         </div>
 
-        <!-- Modal de Edição de Senha -->
+        <!-- =========================================================
+             MODAL: EDIÇÃO DE CREDENCIAL
+             ========================================================= -->
         <div id="editPasswordModal" class="modal" style="display: none;">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3>Editar Senha</h3>
-                    <button id="closeEditPasswordModal" class="btn-icon">&times;</button>
+                    <h3>Editar Credencial</h3>
+                    <button id="closeEditPasswordModal" class="btn-icon" title="Fechar">&times;</button>
                 </div>
                 <div class="modal-body">
-                    <form id="editPasswordForm">
+                    <form id="editPasswordForm" autocomplete="off">
                         <div class="form-group">
-                            <label for="editSiteName">Nome do Site *</label>
+                            <label for="editSiteName">Nome do site *</label>
                             <input type="text" id="editSiteName" required placeholder="ex: Gmail">
                         </div>
                         <div class="form-group">
-                            <label for="editSiteUrl">URL do Site</label>
+                            <label for="editSiteUrl">URL do site</label>
                             <input type="url" id="editSiteUrl" placeholder="https://gmail.com">
                         </div>
                         <div class="form-group">
@@ -368,9 +563,8 @@
                             <label for="editPassword">Senha *</label>
                             <div class="password-input-group">
                                 <input type="password" id="editPassword" required>
-                                <button type="button" id="toggleEditPassword" class="btn-icon">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2">
+                                <button type="button" id="toggleEditPassword" class="btn-icon" title="Mostrar senha">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                         <circle cx="12" cy="12" r="3"></circle>
                                     </svg>
@@ -387,12 +581,28 @@
                 </div>
                 <div class="modal-footer">
                     <button id="cancelEditPassword" class="btn btn-secondary">Cancelar</button>
-                    <button id="submitEditPassword" class="btn btn-primary">Salvar Alterações</button>
+                    <button id="submitEditPassword" class="btn btn-primary">Salvar</button>
                 </div>
             </div>
         </div>
 
-        <!-- Overlay de Carregamento -->
+        <!-- =========================================================
+             RODAPE DE STATUS
+             ========================================================= -->
+        <footer class="status-bar">
+            <span class="sb-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                <span id="statusServer">200.20.100.25:5011</span>
+            </span>
+            <span class="sb-item" id="statusUser">v1.0.0</span>
+        </footer>
+
+        <!-- =========================================================
+             OVERLAY DE CARREGAMENTO
+             ========================================================= -->
         <div id="loadingOverlay" class="loading-overlay" style="display: none;">
             <div class="spinner"></div>
         </div>
@@ -400,5 +610,4 @@
 
     <script src="popup.js"></script>
 </body>
-
 </html>

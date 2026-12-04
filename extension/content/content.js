@@ -1,5 +1,5 @@
 /**
- * ttpmorp_pass Content Script
+ * Script de Conteúdo do ArcVault
  * Detecta formulários de login e fornece funcionalidade de autofill
  */
 
@@ -14,7 +14,7 @@ async function init() {
         const response = await sendMessage({ action: 'checkAuth' });
         isAuthenticated = response.isAuthenticated;
     } catch (error) {
-        console.log('ttpmorp_pass: Não autenticado');
+        console.log('ArcVault: Não autenticado');
         return;
     }
     
@@ -47,7 +47,7 @@ function scanForLoginForms() {
     forms.forEach((form, index) => {
         const passwordField = form.querySelector('input[type="password"]');
         
-        if (passwordField && !form.dataset.ttpmorp_passProcessed) {
+        if (passwordField && !form.dataset.arcvaultProcessed) {
             const usernameField = findUsernameField(form);
             
             if (usernameField || form.querySelectorAll('input').length <= 3) {
@@ -59,7 +59,7 @@ function scanForLoginForms() {
     // Também verificar campos de senha standalone (não em formulários)
     const standalonePasswords = document.querySelectorAll('input[type="password"]:not(form input)');
     standalonePasswords.forEach((field) => {
-        if (!field.dataset.ttpmorp_passProcessed) {
+        if (!field.dataset.arcvaultProcessed) {
             processStandaloneField(field);
         }
     });
@@ -90,7 +90,7 @@ function findUsernameField(form) {
 
 // Processar um formulário de login
 function processLoginForm(form, usernameField, passwordField) {
-    form.dataset.ttpmorp_passProcessed = 'true';
+    form.dataset.arcvaultProcessed = 'true';
     
     const formInfo = {
         form: form,
@@ -101,8 +101,8 @@ function processLoginForm(form, usernameField, passwordField) {
     
     detectedForms.push(formInfo);
     
-    // Adicionar ícone do ttpmorp_pass ao campo de senha
-    addttpmorp_passIcon(passwordField, formInfo);
+    // Adicionar ícone do ArcVault ao campo de senha
+    addArcVaultIcon(passwordField, formInfo);
     
     // Verificar senhas salvas para este domínio
     checkForSavedPasswords(window.location.hostname);
@@ -110,7 +110,7 @@ function processLoginForm(form, usernameField, passwordField) {
 
 // Processar campo de senha standalone
 function processStandaloneField(passwordField) {
-    passwordField.dataset.ttpmorp_passProcessed = 'true';
+    passwordField.dataset.arcvaultProcessed = 'true';
     
     const formInfo = {
         form: null,
@@ -121,16 +121,16 @@ function processStandaloneField(passwordField) {
     
     detectedForms.push(formInfo);
     
-    addttpmorp_passIcon(passwordField, formInfo);
+    addArcVaultIcon(passwordField, formInfo);
 }
 
-// Adicionar ícone do ttpmorp_pass ao campo de senha
-function addttpmorp_passIcon(passwordField, formInfo) {
+// Adicionar ícone do ArcVault ao campo de senha
+function addArcVaultIcon(passwordField, formInfo) {
     // Criar container do ícone
     const iconContainer = document.createElement('div');
-    iconContainer.className = 'ttpmorp_pass-icon-container';
+    iconContainer.className = 'arcvault-icon-container';
     iconContainer.innerHTML = `
-        <img src="${chrome.runtime.getURL('icons/ttpmorp-inicial.png')}" alt="ttpmorp_pass" class="ttpmorp_pass-icon">
+        <img src="${chrome.runtime.getURL('icons/arcvault-icon16.png')}" alt="ArcVault" class="arcvault-icon">
     `;
     
     // Estilizar o container
@@ -145,7 +145,7 @@ function addttpmorp_passIcon(passwordField, formInfo) {
     });
     
     // Estilizar o ícone
-    const icon = iconContainer.querySelector('.ttpmorp_pass-icon');
+    const icon = iconContainer.querySelector('.arcvault-icon');
     Object.assign(icon.style, {
         width: '16px',
         height: '16px',
@@ -185,7 +185,7 @@ function addttpmorp_passIcon(passwordField, formInfo) {
 // Mostrar dropdown de senhas
 async function showPasswordDropdown(iconContainer, formInfo) {
     // Remover dropdown existente
-    const existingDropdown = document.querySelector('.ttpmorp_pass-dropdown');
+    const existingDropdown = document.querySelector('.arcvault-dropdown');
     if (existingDropdown) {
         existingDropdown.remove();
     }
@@ -206,14 +206,14 @@ async function showPasswordDropdown(iconContainer, formInfo) {
         
         // Criar dropdown
         const dropdown = document.createElement('div');
-        dropdown.className = 'ttpmorp_pass-dropdown';
+        dropdown.className = 'arcvault-dropdown';
         
         let dropdownHTML = '';
         passwords.forEach(pwd => {
             dropdownHTML += `
-                <div class="ttpmorp_pass-dropdown-item" data-id="${pwd.id}">
-                    <div class="ttpmorp_pass-dropdown-site">${escapeHtml(pwd.site_name)}</div>
-                    <div class="ttpmorp_pass-dropdown-user">${escapeHtml(pwd.username_credential || 'Sem usuário')}</div>
+                <div class="arcvault-dropdown-item" data-id="${pwd.id}">
+                    <div class="arcvault-dropdown-site">${escapeHtml(pwd.site_name)}</div>
+                    <div class="arcvault-dropdown-user">${escapeHtml(pwd.username_credential || 'Sem usuário')}</div>
                 </div>
             `;
         });
@@ -225,11 +225,11 @@ async function showPasswordDropdown(iconContainer, formInfo) {
             position: 'absolute',
             top: '100%',
             right: '0',
-            background: 'white',
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-            minWidth: '200px',
+            background: '#14243A',
+            border: '1px solid rgba(0, 212, 255, 0.28)',
+            borderRadius: '10px',
+            boxShadow: '0 18px 40px -18px rgba(0,0,0,0.85), 0 0 0 1px rgba(0,212,255,0.06)',
+            minWidth: '210px',
             maxHeight: '250px',
             overflowY: 'auto',
             zIndex: '10000'
@@ -238,26 +238,31 @@ async function showPasswordDropdown(iconContainer, formInfo) {
         // Adicionar estilos para itens
         const style = document.createElement('style');
         style.textContent = `
-            .ttpmorp_pass-dropdown-item {
+            .arcvault-dropdown-item {
                 padding: 10px 12px;
                 cursor: pointer;
-                border-bottom: 1px solid #eee;
+                border-bottom: 1px solid rgba(122, 162, 214, 0.14);
+                border-left: 2px solid transparent;
+                transition: background 0.15s ease, border-left-color 0.15s ease;
             }
-            .ttpmorp_pass-dropdown-item:last-child {
+            .arcvault-dropdown-item:last-child {
                 border-bottom: none;
             }
-            .ttpmorp_pass-dropdown-item:hover {
-                background: #f5f5f5;
+            .arcvault-dropdown-item:hover {
+                background: rgba(0, 212, 255, 0.08);
+                border-left-color: #00D4FF;
             }
-            .ttpmorp_pass-dropdown-site {
+            .arcvault-dropdown-site {
                 font-weight: 600;
                 font-size: 13px;
-                color: #333;
+                color: #E6EDF7;
+                font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
             }
-            .ttpmorp_pass-dropdown-user {
+            .arcvault-dropdown-user {
                 font-size: 11px;
-                color: #666;
+                color: #93A8C7;
                 margin-top: 2px;
+                font-family: 'JetBrains Mono', Consolas, monospace;
             }
         `;
         document.head.appendChild(style);
@@ -265,7 +270,7 @@ async function showPasswordDropdown(iconContainer, formInfo) {
         iconContainer.appendChild(dropdown);
         
         // Lidar com cliques nos itens
-        dropdown.querySelectorAll('.ttpmorp_pass-dropdown-item').forEach(item => {
+        dropdown.querySelectorAll('.arcvault-dropdown-item').forEach(item => {
             item.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 const passwordId = item.dataset.id;
@@ -285,7 +290,7 @@ async function showPasswordDropdown(iconContainer, formInfo) {
         }, 100);
         
     } catch (error) {
-        console.error('ttpmorp_pass: Falha ao obter senhas:', error);
+        console.error('ArcVault: Falha ao obter senhas:', error);
         showNotification('Erro ao carregar senhas');
     }
 }
@@ -320,7 +325,7 @@ async function fillPassword(formInfo, passwordId) {
         showNotification('Senha preenchida com sucesso');
         
     } catch (error) {
-        console.error('ttpmorp_pass: Falha ao preencher senha:', error);
+        console.error('ArcVault: Falha ao preencher senha:', error);
         showNotification('Erro ao preencher senha');
     }
 }
@@ -360,10 +365,10 @@ async function checkForSavedPasswords(domain) {
                 }, 1000);
             }
         } else if (passwords.length > 1) {
-            showNotification(`${passwords.length} senhas disponíveis para este site. Clique no ícone do ttpmorp_pass para preencher.`);
+            showNotification(`${passwords.length} senhas disponíveis para este site. Clique no ícone do ArcVault para preencher.`);
         }
     } catch (error) {
-        console.error('ttpmorp_pass: Falha ao verificar senhas salvas:', error);
+        console.error('ArcVault: Falha ao verificar senhas salvas:', error);
     }
 }
 
@@ -400,27 +405,29 @@ function observeDOMChanges() {
 // Mostrar notificação
 function showNotification(message) {
     // Remover notificação existente
-    const existing = document.querySelector('.ttpmorp_pass-notification');
+    const existing = document.querySelector('.arcvault-notification');
     if (existing) {
         existing.remove();
     }
     
     const notification = document.createElement('div');
-    notification.className = 'ttpmorp_pass-notification';
+    notification.className = 'arcvault-notification';
     notification.textContent = message;
     
     Object.assign(notification.style, {
         position: 'fixed',
         top: '20px',
         right: '20px',
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-        color: 'white',
-        padding: '12px 20px',
-        borderRadius: '6px',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+        background: 'linear-gradient(135deg, #14243A 0%, #0B1220 100%)',
+        color: '#E6EDF7',
+        padding: '11px 16px',
+        borderRadius: '10px',
+        border: '1px solid rgba(0, 212, 255, 0.30)',
+        boxShadow: '0 16px 36px -18px rgba(0,0,0,0.9)',
         zIndex: '100000',
-        fontSize: '14px',
-        fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+        fontSize: '13px',
+        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+        fontWeight: '500',
         maxWidth: '300px',
         wordWrap: 'break-word'
     });

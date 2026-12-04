@@ -1,4 +1,4 @@
-# 🔐 ttpmorp_pass - Guia de Gerenciamento de Usuários
+# 🔐 ArcVault - Guia de Gerenciamento de Usuários
 
 ## Métodos para Adicionar Usuários
 
@@ -11,7 +11,7 @@ Você tem **2 opções** para adicionar usuários:
 ### Adicionar um Usuário Comum
 
 ```bash
-cd /home/ttpmorp/Documents/Python/ttpmorp_pass
+cd <diretorio-do-projeto>
 
 python add_user.py add \
   --username joao.silva \
@@ -55,9 +55,9 @@ python add_user.py --help
 ### 1. Fazer Login como Admin
 
 ```bash
-curl -X POST http://localhost:5000/api/auth/login \
+curl -X POST http://localhost:5011/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"admin123"}'
+  -d '{"username": "suporte", "password": "suporte"}'
 ```
 
 Guarde o `token` retornado.
@@ -65,7 +65,7 @@ Guarde o `token` retornado.
 ### 2. Criar Novo Usuário
 
 ```bash
-curl -X POST http://localhost:5000/api/auth/register \
+curl -X POST http://localhost:5011/api/auth/register \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer SEU_TOKEN_AQUI" \
   -d '{
@@ -80,14 +80,14 @@ curl -X POST http://localhost:5000/api/auth/register \
 ### 3. Listar Todos os Usuários
 
 ```bash
-curl http://localhost:5000/api/auth/users \
+curl http://localhost:5011/api/auth/users \
   -H "Authorization: Bearer SEU_TOKEN_AQUI"
 ```
 
 ### 4. Atualizar um Usuário
 
 ```bash
-curl -X PUT http://localhost:5000/api/auth/users/2 \
+curl -X PUT http://localhost:5011/api/auth/users/2 \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer SEU_TOKEN_AQUI" \
   -d '{
@@ -99,7 +99,7 @@ curl -X PUT http://localhost:5000/api/auth/users/2 \
 ### 5. Excluir um Usuário
 
 ```bash
-curl -X DELETE http://localhost:5000/api/auth/users/2 \
+curl -X DELETE http://localhost:5011/api/auth/users/2 \
   -H "Authorization: Bearer SEU_TOKEN_AQUI"
 ```
 
@@ -123,13 +123,13 @@ curl -X DELETE http://localhost:5000/api/auth/users/2 \
 ### Como Funciona o Login
 
 Atualmente, o sistema usa **autenticação simples**:
-- Usuário `admin` pode fazer login com senha `admin123`
+- Usuário `suporte` pode fazer login com senha `suporte`
 - Novos usuários podem fazer login usando o **username como senha** inicial
 
 ### Exemplo de Login
 
 ```bash
-curl -X POST http://localhost:5000/api/auth/login \
+curl -X POST http://localhost:5011/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"julia.santos","password":"julia.santos"}'
 ```
@@ -156,21 +156,21 @@ O sistema atual é **simplificado** para desenvolvimento. Para produção, você
 # 1. Usuário do Financeiro
 python add_user.py add \
   --username maria.santos \
-  --email maria.santos@ttpmorp10.org.br \
+  --email maria.santos@ArcVault10.org.br \
   --department "Financeiro" \
   --employee-id "FIN001"
 
 # 2. Usuário do RH
 python add_user.py add \
   --username carmen.lucia \
-  --email carmen.lucia@ttpmorp10.org.br \
+  --email carmen.lucia@ArcVault10.org.br \
   --department "RH" \
   --employee-id "RH001"
 
 # 3. Administrador do TI
 python add_user.py add \
   --username pedro.tech \
-  --email pedro.tech@ttpmorp10.org.br \
+  --email pedro.tech@ArcVault10.org.br \
   --department "TI" \
   --employee-id "TI001" \
   --role admin
@@ -221,7 +221,7 @@ Todas as ações de gerenciamento de usuários são registradas:
 
 Para ver os logs, acesse via API (requer admin):
 ```bash
-curl http://localhost:5000/api/audit/logs \
+curl http://localhost:5011/api/audit/logs \
   -H "Authorization: Bearer SEU_TOKEN_AQUI"
 ```
 

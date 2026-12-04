@@ -40,13 +40,21 @@ class AuthService:
             user = User.query.filter_by(username=username).first()
             
             if not user:
-                # Criar novo usuário a partir dos dados LDAP
+                from app.models.sector import Sector
+                dept = ldap_user.get('department')
+                sector = None
+                if dept:
+                    sector = Sector.query.filter_by(name=dept).first()
+                    if not sector:
+                        sector = Sector(name=dept, description=f'Setor importado do AD')
+                        db.session.add(sector)
+                        db.session.commit()
+
                 user = User(
                     username=username,
                     email=ldap_user.get('email', f'{username}@company.com'),
-                    employee_id=ldap_user.get('employee_id'),
-                    department=ldap_user.get('department'),
-                    role='admin' if 'Domain Admins' in ldap_user.get('groups', []) else 'user'
+                    sector_id=sector.id if sector else None,
+                    role='admin' if 'Domain Admins' in ldap_user.get('groups', []) else 'viewer'
                 )
                 db.session.add(user)
                 db.session.commit()
@@ -142,7 +150,8 @@ class AuthService:
             'user_id': user.id,
             'username': user.username,
             'role': user.role,
-            'jti': str(uuid.uuid4()),  # Unique token ID para evitar duplicação
+            'sector_id': user.sector_id,
+            'jti': str(uuid.uuid4()),
             'exp': datetime.utcnow() + timedelta(hours=current_app.config['JWT_EXPIRATION_HOURS']),
             'iat': datetime.utcnow()
         }

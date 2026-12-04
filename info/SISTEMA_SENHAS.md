@@ -1,4 +1,4 @@
-# 🔐 Sistema de Senhas - ttpmorp_pass
+# 🔐 Sistema de Senhas - ArcVault
 
 ## ✅ Funcionalidades Implementadas
 
@@ -46,7 +46,7 @@ if user.check_password('senha_digitada'):
 
 #### Resetar senha para username:
 ```bash
-cd /home/ttpmorp/Documents/Python/ttpmorp_pass
+cd <diretorio-do-projeto>
 source venv/bin/activate
 
 # Resetar - senha volta a ser igual ao username
@@ -91,7 +91,7 @@ python reset_password.py list
 #### Resetar senha (Admin):
 ```bash
 # 1. Admin faz login
-curl -X POST http://localhost:5000/api/auth/login \
+curl -X POST http://localhost:5011/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"suporte","password":"suporte"}'
 
@@ -99,7 +99,7 @@ curl -X POST http://localhost:5000/api/auth/login \
 
 # 2. Resetar senha do usuário
 # Para resetar para username:
-curl -X POST http://localhost:5000/api/auth/reset-password/3 \
+curl -X POST http://localhost:5011/api/auth/reset-password/3 \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer SEU_TOKEN_AQUI"
 ```
@@ -117,7 +117,7 @@ curl -X POST http://localhost:5000/api/auth/reset-password/3 \
 #### Definir senha temporária (Admin):
 ```bash
 # Definir uma senha específica
-curl -X POST http://localhost:5000/api/auth/set-temporary-password/3 \
+curl -X POST http://localhost:5011/api/auth/set-temporary-password/3 \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer SEU_TOKEN_AQUI" \
   -d '{"temporary_password": "Temp2024!"}'
@@ -181,12 +181,12 @@ Content-Type: application/json
 ### Exemplo com curl
 ```bash
 # 1. Fazer login para obter o token
-curl -X POST http://localhost:5000/api/auth/login \
+curl -X POST http://localhost:5011/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"julia.santos","password":"julia.santos"}'
 
 # 2. Usar o token para trocar a senha
-curl -X POST http://localhost:5000/api/auth/change-password \
+curl -X POST http://localhost:5011/api/auth/change-password \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer SEU_TOKEN_AQUI" \
   -d '{
@@ -230,7 +230,7 @@ curl -X POST http://localhost:5000/api/auth/change-password \
    - Mais seguro
 
 2. **Usuários antigos sem hash (fallback):**
-   - Admin: pode usar `admin123`
+   - `suporte` (mestre) pode usar a senha `suporte` no primeiro acesso
    - Outros: podem usar o username como senha
    - Após primeira troca de senha, passa a usar bcrypt
 
@@ -238,12 +238,12 @@ curl -X POST http://localhost:5000/api/auth/change-password \
 
 ```bash
 # Admin
-curl -X POST http://localhost:5000/api/auth/login \
+curl -X POST http://localhost:5011/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"suporte","password":"suporte"}'
 
 # Usuário normal (primeiro acesso)
-curl -X POST http://localhost:5000/api/auth/login \
+curl -X POST http://localhost:5011/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"julia.santos","password":"julia.santos"}'
 ```
@@ -312,7 +312,7 @@ O sistema adiciona automaticamente as colunas necessárias:
 ### Migração Manual (se necessário)
 
 ```bash
-cd /home/ttpmorp/Documents/Python/ttpmorp_pass
+cd <diretorio-do-projeto>
 source venv/bin/activate
 python migrate_db.py
 ```
@@ -335,7 +335,7 @@ python migrate_db.py
 
 ### 1. Usuário faz login pela primeira vez
 ```bash
-LOGIN=$(curl -s -X POST http://localhost:5000/api/auth/login \
+LOGIN=$(curl -s -X POST http://localhost:5011/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"julia.santos","password":"julia.santos"}')
 
@@ -344,7 +344,7 @@ TOKEN=$(echo $LOGIN | python3 -c "import sys, json; print(json.load(sys.stdin)['
 
 ### 2. Troca a senha
 ```bash
-curl -X POST http://localhost:5000/api/auth/change-password \
+curl -X POST http://localhost:5011/api/auth/change-password \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
@@ -355,7 +355,7 @@ curl -X POST http://localhost:5000/api/auth/change-password \
 
 ### 3. Faz login com a nova senha
 ```bash
-curl -X POST http://localhost:5000/api/auth/login \
+curl -X POST http://localhost:5011/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"julia.santos","password":"MinhaSenhaSegura123!"}'
 ```

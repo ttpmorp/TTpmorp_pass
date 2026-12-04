@@ -54,4 +54,4 @@ class AuditLog(db.Model):
         return log
     
     def __repr__(self):
-        return f'<AuditLog {self.action} by user {self.user_id}>'
+        return f'<AuditLog {self.action} por usuário {self.user_id}>'

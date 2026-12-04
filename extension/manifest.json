@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ttpmorp_pass - Gerenciador de Senhas Empresarial",
+  "name": "ArcVault - Gerenciador de Credenciais",
   "version": "1.0.0",
-  "description": "Gerenciador de senhas empresarial seguro para sua organização",
+  "description": "Cofre corporativo de senhas com controle de acesso por setores, criptografia AES-256 e preenchimento automático.",
   "permissions": [
     "storage",
     "activeTab",
@@ -11,16 +11,18 @@
     "notifications"
   ],
   "host_permissions": [
-    "http://127.0.0.1:5000/*",
-    "http://localhost:5000/*",
+    "http://200.20.100.111:5011/*",
+    "http://200.20.100.25:5011/*",
+    "http://localhost:5011/*",
+    "http://127.0.0.1:5011/*",
     "https://*/*"
   ],
   "action": {
     "default_popup": "popup/popup.html",
     "default_icon": {
-      "16": "icons/ttpmorp-inicial.png",
-      "48": "icons/ttpmorp-inicial.png",
-      "128": "icons/ttpmorp-inicial.png"
+      "16": "icons/arcvault-icon16.png",
+      "48": "icons/arcvault-icon48.png",
+      "128": "icons/arcvault-icon128.png"
     }
   },
   "background": {
@@ -28,28 +30,20 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "<all_urls>"
-      ],
-      "js": [
-        "content/content.js"
-      ],
+      "matches": ["<all_urls>"],
+      "js": ["content/content.js"],
       "run_at": "document_end"
     }
   ],
   "icons": {
-    "16": "icons/ttpmorp-inicial.png",
-    "48": "icons/ttpmorp-inicial.png",
-    "128": "icons/ttpmorp-inicial.png"
+    "16": "icons/arcvault-icon16.png",
+    "48": "icons/arcvault-icon48.png",
+    "128": "icons/arcvault-icon128.png"
   },
   "web_accessible_resources": [
     {
-      "resources": [
-        "icons/*"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
+      "resources": ["icons/*"],
+      "matches": ["<all_urls>"]
     }
   ]
 }

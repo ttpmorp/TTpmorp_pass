@@ -1,8 +1,8 @@
-# ✏️ Guia de Edição de Senhas - ttpmorp_pass
+# ✏️ Guia de Edição de Senhas - ArcVault
 
 ## ✅ Funcionalidade Implementada
 
-Agora você pode **editar** qualquer entrada de senha salva no ttpmorp_pass!
+Agora você pode **editar** qualquer entrada de senha salva no ArcVault!
 
 ---
 
@@ -11,7 +11,7 @@ Agora você pode **editar** qualquer entrada de senha salva no ttpmorp_pass!
 ### Passo a Passo:
 
 1. **Abrir a extensão**
-   - Clicar no ícone do ttpmorp_pass no Chrome
+   - Clicar no ícone do ArcVault no Chrome
 
 2. **Fazer login**
    - Inserir suas credenciais
@@ -116,7 +116,7 @@ Volta para lista atualizada
 ### 1. **Atualizar senha expirada**
 ```
 Situação: O Facebook pediu para trocar a senha
-Ação: Editar entrada do Facebook no ttpmorp_pass
+Ação: Editar entrada do Facebook no ArcVault
 ```
 
 ### 2. **Corrigir informação errada**
@@ -305,7 +305,7 @@ Content-Type: application/json
 
 ### Cenário: Atualizar senha do Gmail
 
-1. **Login no ttpmorp_pass**
+1. **Login no ArcVault**
    ```
    User: julia.santos
    Pass: julia.santos

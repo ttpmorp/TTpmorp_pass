@@ -57,7 +57,7 @@ Na aba **Perfil**, o usuário verá:
 ### Para o Usuário
 
 1. **Abrir a extensão**
-   - Clicar no ícone do ttpmorp_pass no Chrome
+   - Clicar no ícone do ArcVault no Chrome
 
 2. **Fazer login**
    - Inserir username e senha
@@ -140,7 +140,7 @@ O sistema verifica:
 ### 1. Resetar senha de um usuário
 
 ```bash
-cd /home/ttpmorp/Documents/Python/ttpmorp_pass
+cd <diretorio-do-projeto>
 source venv/bin/activate
 
 # Resetar senha

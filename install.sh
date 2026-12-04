@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# Script de Instalação do ttpmorp_pass
-# Este script configura o gerenciador de senhas ttpmorp_pass
+# Script de Instalação do ArcVault
+# Este script configura o gerenciador de senhas ArcVault
 
 echo "=========================================="
-echo "ttpmorp_pass - Gerenciador de Senhas Empresarial"
+echo "ArcVault - Gerenciador de Senhas Empresarial"
 echo "Script de Instalação"
 echo "=========================================="
 echo ""
@@ -92,9 +92,9 @@ echo "  mysql -u root -p < database/schema.sql"
 echo ""
 echo "Ou crie manualmente o banco de dados e usuário:"
 echo ""
-echo "  CREATE DATABASE ttpmorp_pass CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-echo "  CREATE USER 'ttpmorp_pass_user'@'localhost' IDENTIFIED BY 'ttpmorp_pass_password';"
-echo "  GRANT ALL PRIVILEGES ON ttpmorp_pass.* TO 'ttpmorp_pass_user'@'localhost';"
+echo "  CREATE DATABASE arcvault CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+echo "  CREATE USER 'arcvault_user'@'localhost' IDENTIFIED BY 'arcvault_password';"
+echo "  GRANT ALL PRIVILEGES ON arcvault.* TO 'arcvault_user'@'localhost';"
 echo "  FLUSH PRIVILEGES;"
 echo ""
 
@@ -121,6 +121,9 @@ echo "   - Ative 'Modo de desenvolvedor'"
 echo "   - Clique em 'Carregar sem compactação'"
 echo "   - Selecione a pasta 'extension'"
 echo ""
-echo "Login padrão: admin / admin123"
+echo "Login padrão: suporte / suporte (mestre do setor de TI)"
+echo ""
+echo "O endereço da API é detectado automaticamente pela extensão."
+echo "Para fixar outro servidor, use a aba Perfil → Servidor no popup."
 echo ""
 echo -e "${GREEN}Instalação concluída!${NC}"

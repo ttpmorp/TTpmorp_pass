@@ -86,17 +86,18 @@ def list_users_without_password():
         print("=" * 80)
         
         for user in users:
+            sector_name = user.sector.name if user.sector else 'N/A'
             print(f"\n ID: {user.id}")
             print(f"   Username: {user.username}")
             print(f"   Email: {user.email}")
-            print(f"   Department: {user.department or 'N/A'}")
+            print(f"   Setor: {sector_name}")
             print(f"   Must Change Password: {'Sim' if user.must_change_password else 'Não'}")
             print("-" * 80)
 
 def main():
     """Função principal"""
     parser = argparse.ArgumentParser(
-        description='ttpmorp_pass - Gerenciamento de Senhas de Usuários',
+        description='ArcVault - Gerenciamento de Senhas de Usuários',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Exemplos de uso:
@@ -132,7 +133,7 @@ Exemplos de uso:
         return
     
     print("=" * 80)
-    print("ttpmorp_pass - Gerenciamento de Senhas")
+    print("ArcVault - Gerenciamento de Senhas")
     print("=" * 80)
     print()
     

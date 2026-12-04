@@ -1,14 +1,54 @@
 /**
- * ttpmorp_pass Background Service Worker
+ * ArcVault - Service Worker de Fundo
  * Gerencia comunicação com API, autenticação e mensagens dos content scripts
  */
 
-// Configuração
-const DEFAULT_API_URL = 'http://127.0.0.1:5000/api';
+/**
+ * Configuração
+ *
+ * O endereco da API e resolvido pelo popup (descoberta automatica) e
+ * memorizado em chrome.storage.local. O service worker usa o valor salvo
+ * e cai nos candidatos padrao enquanto o popup nao roda.
+ */
+const DEFAULT_API_URL = 'http://localhost:5011/api';
+const SERVER_CANDIDATES = [
+    'http://localhost:5011',
+    'http://127.0.0.1:5011',
+    'http://200.20.100.111:5011',
+    'http://200.20.100.25:5011'
+];
+
+let resolvedApiUrl = DEFAULT_API_URL;
+
+/** Recupera (ou deduce) o endereco da API. */
+async function getApiBaseUrl() {
+    const stored = await chrome.storage.local.get(['serverUrl']);
+
+    if (stored.serverUrl) {
+        resolvedApiUrl = String(stored.serverUrl).replace(/\/+$/, '') + '/api';
+        return resolvedApiUrl;
+    }
+
+    // Sem configuracao: sonda os candidatos uma vez e memoriza o primeiro valido
+    for (const candidate of SERVER_CANDIDATES) {
+        try {
+            const response = await fetch(`${candidate}/api/health`, { method: 'GET' });
+            if (response.ok) {
+                resolvedApiUrl = candidate + '/api';
+                await chrome.storage.local.set({ serverUrl: candidate });
+                return resolvedApiUrl;
+            }
+        } catch (error) {
+            // tenta o proximo candidato
+        }
+    }
+
+    return resolvedApiUrl;
+}
 
 // Inicializar extensão
 chrome.runtime.onInstalled.addListener((details) => {
-    console.log('ttpmorp_pass instalado:', details.reason);
+    console.log('ArcVault instalado:', details.reason);
     
     // Definir configurações padrão
     chrome.storage.local.set({
@@ -62,8 +102,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 // Helper de requisição API
 async function apiRequest(endpoint, options = {}) {
     const { authToken } = await chrome.storage.local.get(['authToken']);
-    const apiUrl = 'http://127.0.0.1:5000/api';
-    
+    const apiUrl = await getApiBaseUrl();
+
     const url = `${apiUrl}${endpoint}`;
     
     const config = {
@@ -149,7 +189,7 @@ async function checkAuthentication() {
 
 // Obter URL da API
 async function getApiUrl() {
-    return 'http://127.0.0.1:5000/api';
+    return await getApiBaseUrl();
 }
 
 // Lidar com atualizações de abas para detectar páginas de login
@@ -227,25 +267,28 @@ chrome.commands.onCommand.addListener((command) => {
 
 // Menu de contexto para acesso rápido
 chrome.runtime.onInstalled.addListener(() => {
-    chrome.contextMenus.create({
-        id: 'ttpmorp_pass-generate',
-        title: 'Gerar Senha',
-        contexts: ['editable']
-    });
-    
-    chrome.contextMenus.create({
-        id: 'ttpmorp_pass-fill',
-        title: 'Preencher Senha',
-        contexts: ['editable']
+    // Remove menus anteriores: evita duplicação ao recarregar a extensão
+    chrome.contextMenus.removeAll(() => {
+        chrome.contextMenus.create({
+            id: 'arcvault-generate',
+            title: 'ArcVault — Gerar Senha',
+            contexts: ['editable']
+        });
+
+        chrome.contextMenus.create({
+            id: 'arcvault-fill',
+            title: 'ArcVault — Preencher Senha',
+            contexts: ['editable']
+        });
     });
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-    if (info.menuItemId === 'ttpmorp_pass-generate') {
+    if (info.menuItemId === 'arcvault-generate') {
         // Abrir popup com aba do gerador
         chrome.storage.local.set({ openTab: 'generator' });
         chrome.action.openPopup();
-    } else if (info.menuItemId === 'ttpmorp_pass-fill') {
+    } else if (info.menuItemId === 'arcvault-fill') {
         // Acionar autofill
         chrome.tabs.sendMessage(tab.id, { action: 'triggerAutofill' });
     }

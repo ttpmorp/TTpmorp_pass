@@ -41,9 +41,10 @@ backend/.env
 *.db
 *.sqlite
 *.sqlite3
-backend/instance/*.db
+backend/instance/
 
 # Logs
+logs/
 *.log
 
 # OS
@@ -57,15 +58,6 @@ Thumbs.db
 # Test files
 test_login.html
 extension/test_popup.html
-
-# Documentation (optional - uncomment if you don't want these in repo)
-# CORRECAO_BOTAO_EDITAR.md
-# GUIA_EDICAO_SENHAS.md
-# GUIA_USUARIOS.md
-# INTERFACE_TROCA_SENHA.md
-# RECUPERACAO_SENHA.md
-# SISTEMA_SENHAS.md
-# SOLUCAO_PROBLEMAS.md
 
 # Scripts de teste/auxiliares (uncomment if needed)
 # descripto_senhas.py

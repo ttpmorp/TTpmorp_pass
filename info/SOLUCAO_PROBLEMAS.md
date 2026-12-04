@@ -18,14 +18,14 @@ ps aux | grep "python run.py" | grep -v grep
 
 #### Se NÃO estiver rodando, iniciar:
 ```bash
-cd /home/ttpmorp/Documents/Python/ttpmorp_pass/backend
+cd <diretorio-do-projeto>/backend
 python run.py
 ```
 
 **Deve aparecer:**
 ```
-Iniciando API ttpmorp_pass em 0.0.0.0:5000
- * Running on http://127.0.0.1:5000
+Iniciando API ArcVault em 0.0.0.0:5011
+ * Running on http://127.0.0.1:5011
 ```
 
 ---
@@ -35,7 +35,7 @@ Iniciando API ttpmorp_pass em 0.0.0.0:5000
 Abra um terminal e teste:
 
 ```bash
-curl -X POST http://localhost:5000/api/auth/login \
+curl -X POST http://localhost:5011/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"julia.santos","password":"julia.santos"}'
 ```
@@ -55,7 +55,7 @@ curl -X POST http://localhost:5000/api/auth/login \
 Após modificar arquivos da extensão, você DEVE recarregar:
 
 1. Abra `chrome://extensions/`
-2. Encontre a extensão **ttpmorp_pass**
+2. Encontre a extensão **ArcVault**
 3. Clique no botão **⟳ Recarregar** (ícone de refresh)
 4. Feche e abra a extensão novamente
 
@@ -63,13 +63,13 @@ Após modificar arquivos da extensão, você DEVE recarregar:
 
 ### 4️⃣ **Verificar Permissões da Extensão**
 
-A extensão precisa de permissão para acessar `http://127.0.0.1:5000`
+A extensão precisa de permissão para acessar `http://127.0.0.1:5011`
 
 #### No arquivo `manifest.json`:
 ```json
 "host_permissions": [
-  "http://127.0.0.1:5000/*",
-  "http://localhost:5000/*"
+  "http://127.0.0.1:5011/*",
+  "http://localhost:5011/*"
 ]
 ```
 
@@ -85,7 +85,7 @@ A URL deve estar correta:
 
 ```javascript
 // Deve estar assim:
-let API_BASE_URL = 'http://127.0.0.1:5000/api';
+let API_BASE_URL = 'http://127.0.0.1:5011/api';
 ```
 
 **Verifique no arquivo:**
@@ -112,11 +112,11 @@ Se nada funcionar:
 
 1. **Remover extensão:**
    - `chrome://extensions/`
-   - Clique em **Remover** no ttpmorp_pass
+   - Clique em **Remover** no ArcVault
 
 2. **Reinstalar:**
    - Clique em **Carregar sem compactação**
-   - Selecione a pasta: `/home/ttpmorp/Documents/Python/ttpmorp_pass/extension`
+   - Selecione a pasta: `<diretorio-do-projeto>/extension`
 
 3. **Recarregar:**
    - Clique no ícone da extensão
@@ -127,7 +127,7 @@ Se nada funcionar:
 ## 🎯 Checklist Rápido
 
 - [ ] Servidor Flask está rodando? (`python run.py`)
-- [ ] Servidor responde no browser? (`http://localhost:5000`)
+- [ ] Servidor responde no browser? (`http://localhost:5011`)
 - [ ] Teste com curl funcionou?
 - [ ] Extensão foi recarregada? (`chrome://extensions/`)
 - [ ] URL no popup.js está correta?
@@ -168,11 +168,11 @@ Se nada funcionar:
 #### Solução:
 ```bash
 # Terminal 1 - Iniciar servidor
-cd /home/ttpmorp/Documents/Python/ttpmorp_pass/backend
+cd <diretorio-do-projeto>/backend
 python run.py
 
 # Terminal 2 - Testar
-curl http://localhost:5000/api/auth/login \
+curl http://localhost:5011/api/auth/login \
   -X POST \
   -H "Content-Type: application/json" \
   -d '{"username":"julia.santos","password":"julia.santos"}'
@@ -188,7 +188,7 @@ curl http://localhost:5000/api/auth/login \
 
 1. **Testar servidor:**
 ```bash
-curl -v http://localhost:5000/api/auth/login \
+curl -v http://localhost:5011/api/auth/login \
   -X POST \
   -H "Content-Type: application/json" \
   -d '{"username":"julia.santos","password":"julia.santos"}'
@@ -218,7 +218,7 @@ O servidor Flask é o backend que processa todas as requisições da extensão. 
 
 ```bash
 # Abra um terminal e deixe rodando:
-cd /home/ttpmorp/Documents/Python/ttpmorp_pass/backend
+cd <diretorio-do-projeto>/backend
 python run.py
 
 # NÃO FECHE ESTE TERMINAL enquanto usar a extensão!
@@ -230,7 +230,7 @@ python run.py
 
 Se tudo estiver correto:
 
-1. ✅ Servidor rodando em `http://127.0.0.1:5000`
+1. ✅ Servidor rodando em `http://127.0.0.1:5011`
 2. ✅ Extensão recarregada
 3. ✅ Credenciais corretas
 
