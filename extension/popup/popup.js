@@ -35,8 +35,6 @@ const profileName = document.getElementById('profileName');
 const profileRole = document.getElementById('profileRole');
 const profileEmail = document.getElementById('profileEmail');
 const profileUsername = document.getElementById('profileUsername');
-const profileSector = document.getElementById('profileSector');
-const profileCompany = document.getElementById('profileCompany');
 const profileLastLogin = document.getElementById('profileLastLogin');
 
 // Inicializar
@@ -511,23 +509,7 @@ function updateProfileInfo() {
     if (profileUsername) {
         profileUsername.textContent = currentUser.username;
     }
-    
-    // Setor (e setores extras)
-    if (profileSector) {
-        let sectorText = currentUser.sector_name || 'N/A';
-        if (currentUser.extra_sectors && currentUser.extra_sectors.length > 0) {
-            const extraNames = currentUser.extra_sectors.map(s => s.name).join(', ');
-            sectorText += ` (+${extraNames})`;
-        }
-        profileSector.textContent = sectorText;
-    }
-    
-    // Company (extraído do email)
-    if (profileCompany) {
-        const company = extractCompanyFromEmail(currentUser.email);
-        profileCompany.textContent = company;
-    }
-    
+
     // Last Login
     if (profileLastLogin) {
         if (currentUser.last_login) {
@@ -567,27 +549,6 @@ function updateProfileInfo() {
 
     // Ajusta abas e botões conforme o papel do usuário
     applyRoleBasedUI();
-}
-
-function extractCompanyFromEmail(email) {
-    if (!email) return 'N/A';
-    
-    try {
-        // Extrair domínio do email
-        const domain = email.split('@')[1];
-        if (!domain) return 'N/A';
-        
-        // Remover extensão (.com, .org, .br, etc)
-        const parts = domain.split('.');
-        if (parts.length > 0) {
-            const company = parts[0];
-            return company.toUpperCase();
-        }
-        
-        return domain.toUpperCase();
-    } catch (error) {
-        return 'N/A';
-    }
 }
 
 function formatDate(date) {
