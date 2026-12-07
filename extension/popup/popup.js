@@ -435,8 +435,6 @@ function setupEventListeners() {
             }
         });
     }
-
-    setupAdminEventListeners();
 }
 
 // Gerenciamento de Views
@@ -1301,140 +1299,15 @@ async function handleEditPassword() {
     }
 }
 
-// ============================================
-// Admin - Gerenciamento de Usuários
-// ============================================
-const ROLE_LABELS = {
-    viewer: 'Visualizador',
-    admin: 'Gestor',
-    superadmin: 'Super Admin',
-    mestre: 'Mestre'
-};
-
-async function loadSectors() {
-    try {
-        const data = await apiRequest('/sectors/');
-        const select = document.getElementById('newSector');
-        if (!select) return;
-        select.innerHTML = '<option value="">Selecione um setor</option>';
-        if (data.sectors) {
-            data.sectors.filter(s => s.name !== 'Julia').forEach(s => {
-                const opt = document.createElement('option');
-                opt.value = s.id;
-                opt.textContent = s.name;
-                select.appendChild(opt);
-            });
-        }
-    } catch (error) {
-        console.error('Falha ao carregar setores:', error);
-    }
-}
-
-async function loadUsers() {
-    try {
-        const data = await apiRequest('/auth/users');
-        const container = document.getElementById('usersList');
-        if (!container) return;
-        const users = data.users || [];
-        if (users.length === 0) {
-            container.innerHTML = '<div class="empty-state">Nenhum usuário encontrado</div>';
-            return;
-        }
-        container.innerHTML = users.map(u => `
-            <div class="user-item">
-                <div class="user-avatar">${escapeHtml(u.username.charAt(0).toUpperCase())}</div>
-                <div class="user-details">
-                    <h4>${escapeHtml(u.username)}</h4>
-                    <p>${escapeHtml(u.sector_name || 'Sem setor')} &middot; ${escapeHtml(u.email)}</p>
-                </div>
-                <span class="user-role-badge ${u.role}">${ROLE_LABELS[u.role] || u.role}</span>
-                ${currentUser && currentUser.role === 'mestre' && u.id !== currentUser.id
-                    ? `<button class="btn-delete-user" data-user-id="${u.id}" data-user-name="${escapeHtml(u.username)}">Excluir</button>`
-                    : ''}
-            </div>
-        `).join('');
-        container.querySelectorAll('.btn-delete-user').forEach(btn => {
-            btn.addEventListener('click', () => handleDeleteUser(btn.dataset.userId, btn.dataset.userName));
-        });
-    } catch (error) {
-        console.error('Falha ao carregar usuários:', error);
-    }
-}
-
-async function handleCreateUser(e) {
-    e.preventDefault();
-    const username = document.getElementById('newUsername').value.trim();
-    const email = document.getElementById('newEmail').value.trim();
-    const sectorId = document.getElementById('newSector').value;
-    const role = document.getElementById('newRole').value;
-    const errorDiv = document.getElementById('createUserError');
-    const successDiv = document.getElementById('createUserSuccess');
-
-    errorDiv.textContent = '';
-    successDiv.textContent = '';
-
-    if (!username || !email || (!sectorId && role !== 'superadmin' && role !== 'mestre')) {
-        errorDiv.textContent = 'Preencha todos os campos obrigatórios';
-        return;
-    }
-
-    showLoading(true);
-    try {
-        const body = { username, email, role };
-        if (sectorId) body.sector_id = parseInt(sectorId);
-        await apiRequest('/auth/register', {
-            method: 'POST',
-            body
-        });
-        successDiv.textContent = `Usuário "${username}" criado com sucesso! Senha inicial: ${username}`;
-        document.getElementById('createUserForm').reset();
-        loadUsers();
-    } catch (error) {
-        errorDiv.textContent = error.message || 'Erro ao criar usuário';
-    } finally {
-        showLoading(false);
-    }
-}
-
-async function handleDeleteUser(userId, userName) {
-    if (!confirm(`Tem certeza que deseja excluir o usuário "${userName}"?`)) return;
-    showLoading(true);
-    try {
-        await apiRequest(`/auth/users/${userId}`, { method: 'DELETE' });
-        loadUsers();
-    } catch (error) {
-        alert('Erro ao excluir usuário: ' + (error.message || 'Erro desconhecido'));
-    } finally {
-        showLoading(false);
-    }
-}
-
-function setupAdminEventListeners() {
-    const createForm = document.getElementById('createUserForm');
-    if (createForm) {
-        createForm.addEventListener('submit', handleCreateUser);
-    }
-    const refreshUsersBtn = document.getElementById('refreshUsersBtn');
-    if (refreshUsersBtn) {
-        refreshUsersBtn.addEventListener('click', loadUsers);
-    }
-}
-
-/** Esconde abas conforme o papel do usuário logado. */
+/** Esconde abas e ações conforme o papel do usuário logado. */
 function applyRoleBasedUI() {
     if (!currentUser) return;
 
     const isViewer = currentUser.role === 'viewer';
-    const isSuperadmin = currentUser.role === 'superadmin' || currentUser.role === 'mestre';
 
     const addTab = document.querySelector('.nav-tab[data-tab="add"]');
     if (addTab) {
         addTab.style.display = isViewer ? 'none' : '';
-    }
-
-    const adminTab = document.getElementById('adminTabBtn');
-    if (adminTab) {
-        adminTab.style.display = isSuperadmin ? '' : 'none';
     }
 
     const editPasswordBtn = document.getElementById('editPasswordBtn');
@@ -1446,20 +1319,12 @@ function applyRoleBasedUI() {
     if (deletePasswordBtn) {
         deletePasswordBtn.style.display = isViewer ? 'none' : '';
     }
-
-    document.querySelectorAll('.role-mestre-only').forEach(el => {
-        el.style.display = currentUser.role === 'mestre' ? '' : 'none';
-    });
 }
 
-// Carrega os dados da aba Equipe ao abrir
+// Gera a senha automaticamente ao abrir a aba Gerador
 const originalSwitchTab = switchTab;
 switchTab = function(tabName) {
     originalSwitchTab(tabName);
-    if (tabName === 'admin') {
-        loadSectors();
-        loadUsers();
-    }
     if (tabName === 'generator') {
         generatePassword();
     }

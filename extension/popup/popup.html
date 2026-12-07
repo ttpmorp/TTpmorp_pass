@@ -44,7 +44,6 @@
                 <button class="nav-tab active" data-tab="passwords">Senhas</button>
                 <button class="nav-tab" data-tab="add">Adicionar</button>
                 <button class="nav-tab" data-tab="generator">Gerador</button>
-                <button class="nav-tab" data-tab="admin" id="adminTabBtn">Equipe</button>
                 <button class="nav-tab" data-tab="profile">Perfil</button>
             </nav>
 
@@ -148,59 +147,6 @@
                     <button id="useGeneratedBtn" class="btn btn-secondary" style="margin-top:8px;">
                         Usar esta senha
                     </button>
-                </div>
-            </div>
-
-            <!-- Aba de Equipe -->
-            <div id="adminTab" class="tab-content">
-                <div class="admin-section">
-                    <h3 style="margin-bottom:16px;color:#015a8d;">Criar Usuário</h3>
-                    <form id="createUserForm">
-                        <div class="form-group">
-                            <label for="newUsername">Nome de Usuário *</label>
-                            <input type="text" id="newUsername" required placeholder="ex: Julia">
-                        </div>
-                        <div class="form-group">
-                            <label for="newEmail">Email *</label>
-                            <input type="email" id="newEmail" required placeholder="julia@facc10.org.br">
-                        </div>
-                        <div class="form-group">
-                            <label for="newSector">Setor *</label>
-                            <select id="newSector" required>
-                                <option value="">Selecione um setor</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="newRole">Tipo de Usuário *</label>
-                            <select id="newRole" required>
-                                <option value="viewer">Visualizador (apenas ver senhas)</option>
-                                <option value="admin">Gestor (criar/editar/excluir senhas)</option>
-                                <option value="superadmin" class="role-mestre-only" style="display:none">Super Admin (acesso total)</option>
-                                <option value="mestre" class="role-mestre-only" style="display:none">Mestre (controle total)</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary">Criar Usuário</button>
-                    </form>
-                    <div id="createUserError" class="error-message"></div>
-                    <div id="createUserSuccess" class="success-message"></div>
-                </div>
-
-                <hr style="margin:20px 0;border:none;border-top:1px solid #e2e8f0;">
-
-                <div class="admin-section">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                        <h3 style="color:#015a8d;margin:0;">Usuários do Sistema</h3>
-                        <button id="refreshUsersBtn" class="btn-icon" title="Atualizar">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <polyline points="23 4 23 10 17 10"></polyline>
-                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                            </svg>
-                        </button>
-                    </div>
-                    <div id="usersList" class="users-list">
-                        <div class="empty-state">Nenhum usuário encontrado</div>
-                    </div>
                 </div>
             </div>
 
