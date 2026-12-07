@@ -1,44 +1,45 @@
 # ArcVault — Cofre Corporativo de Credenciais
 
 > **ArcVault** · Gerenciador de credenciais organizado por **setores**, com controle de acesso baseado em papéis e criptografia AES-256.
->
-> *Dark Tech · Cybersecurity · Premium Corporate*
 
-Extensão Chrome + API Flask, com interface escura elegante, acentos em azul e ciano e tipografia técnica.
+Extensão Chrome + API Flask, com interface limpa e o logo ArcVault.
 
 ---
 
 ## Identidade Visual
 
-### Paleta
+### Cores
 
 | Cor | Hex | Uso |
 |-----|-----|-----|
-| Midnight Navy | `#0B1220` | Fundo principal |
-| Deep Steel | `#14243A` | Cards e painéis |
-| Arc Blue | `#1677FF` | Cor principal |
-| Energy Cyan | `#00D4FF` | Destaques e energia |
-| Quantum Purple | `#8B5CF6` | Detalhes especiais |
-| Cloud White | `#E6EDF7` | Textos principais |
+| Arc Blue | `#015a8d` | Cor principal (botões, ícones, destaques) |
+| Deep Navy | `#19293b` | Início do gradiente do cabeçalho |
+| Steel | `#718096` | Textos secundários |
+| Light Border | `#e2e8f0` | Bordas de cards e campos |
+| Soft Background | `#f7fafc` | Fundos de campos e estados de hover |
+| Surface | `#EEEEEE` / `#ffffff` | Fundo do popup e cards |
+| Danger | `#e53e3e` | Ações destrutivas (excluir) |
+
+O logo ArcVault é o **mark neon** (a letra "A" com o arco), com fundo transparente
+e acabamento ciano/azul — gerado a partir do arquivo
+`Logo futurista ArcVault em azul neon.png`.
 
 ### Tipografia
 
-| Aplicação | Fonte | Arquivo |
-|-----------|-------|---------|
-| Logo | Orbitron | `extension/fonts/Orbitron-500.woff2` |
-| Títulos | Space Grotesk | `extension/fonts/SpaceGrotesk-500.woff2` |
-| Textos | Inter | `extension/fonts/Inter-400.woff2` |
-| Dados técnicos | JetBrains Mono | `extension/fonts/JetBrainsMono-400.woff2` |
+| Aplicação | Fonte |
+|-----------|-------|
+| Logo / wordmark | **Orbitron** (empacotada localmente) |
+| Interface | Segoe UI / system font stack (padrão do sistema) |
+| Endereço do servidor | **JetBrains Mono** (empacotada localmente) |
 
-As fontes são **empacotadas localmente** em `extension/fonts/`, então a extensão funciona 100% offline e em redes corporativas restritas.
+As fontes são empacotadas em `extension/fonts/`, então a extensão funciona 100% offline.
 
 ### Princípios
 
-- Fundo escuro e elegante, sem excesso de efeitos
-- Elementos luminosos em azul e ciano
-- Ícones geométricos e minimalistas (SVG inline, traço 1.75)
-- Aparência de software corporativo premium
-- Grade técnica sutil + brilhos radiais, sem ruído visual
+- Interface **clara e limpa**, sem excesso de efeitos
+- Um único acento de cor (azul), sem gradientes decorativos
+- Ícones geométricos e minimalistas
+- Cabeçalho com o logo ArcVault e o status da conexão
 
 ---
 

@@ -1,10 +1,8 @@
-// ===========================================================
-// ArcVault - JavaScript do Popup
-// Gerenciador de credenciais corporativo por setores
-// ===========================================================
+// ArcVault Popup JavaScript
 
-// Endereco padrao e candidatos sondados na inicializacao.
-// O primeiro que responder /api/health e usado e memorizado.
+// Configuração da API
+// O endereço é descoberto automaticamente: a extensão sonda /api/health nos
+// candidatos abaixo e usa o primeiro que responder.
 const DEFAULT_SERVER_URL = 'http://localhost:5011';
 const SERVER_CANDIDATES = [
     'http://localhost:5011',
@@ -14,22 +12,24 @@ const SERVER_CANDIDATES = [
 ];
 
 let API_BASE_URL = DEFAULT_SERVER_URL + '/api';
+let serverUrl = DEFAULT_SERVER_URL;
 
+// Estado
 let currentUser = null;
 let authToken = null;
 let passwords = [];
 let currentPasswordId = null;
 let loginInProgress = false;
-let serverUrl = DEFAULT_SERVER_URL;
 
+// Elementos DOM
 const loginView = document.getElementById('loginView');
 const mainView = document.getElementById('mainView');
 const loadingOverlay = document.getElementById('loadingOverlay');
 const statusChip = document.getElementById('statusChip');
 const statusLabel = document.getElementById('statusLabel');
-const statusServer = document.getElementById('statusServer');
 const statusUser = document.getElementById('statusUser');
 
+// Elementos do Perfil
 const profileAvatar = document.getElementById('profileAvatar');
 const profileName = document.getElementById('profileName');
 const profileRole = document.getElementById('profileRole');
@@ -39,21 +39,13 @@ const profileSector = document.getElementById('profileSector');
 const profileCompany = document.getElementById('profileCompany');
 const profileLastLogin = document.getElementById('profileLastLogin');
 
-const ROLE_LABELS = {
-    viewer: 'Visualizador',
-    admin: 'Gestor',
-    superadmin: 'Super Admin',
-    mestre: 'Mestre'
-};
-
-// ===========================================================
-// Inicialização
-// ===========================================================
+// Inicializar
 async function init() {
     setupEventListeners();
     await resolveServerUrl();
     checkServerHealth();
 
+    // Carregar token e usuário salvos
     const result = await chrome.storage.local.get(['authToken', 'user', 'openTab']);
 
     if (result.authToken && result.user) {
@@ -75,9 +67,15 @@ async function init() {
     }
 }
 
-// ===========================================================
+// ============================================
 // Resolução do endereço do servidor
-// ===========================================================
+// ============================================
+function setStatus(state, label) {
+    if (!statusChip || !statusLabel) return;
+    statusChip.dataset.state = state;
+    statusLabel.textContent = label;
+}
+
 function normalizeServerUrl(url) {
     let u = (url || '').trim();
     if (!u) return DEFAULT_SERVER_URL;
@@ -102,10 +100,6 @@ async function probeServer(url, timeoutMs = 2500) {
     }
 }
 
-/**
- * Descobre o endereco da API ArcVault.
- * Prioridade: URL configurada pelo usuario > candidatos automaticos > padrao.
- */
 async function resolveServerUrl() {
     const stored = await chrome.storage.local.get(['serverUrl']);
 
@@ -129,13 +123,12 @@ async function resolveServerUrl() {
         }
     }
 
-    // Nenhum endereco respondeu: mantem o configurado (ou o padrao) para exibir o erro
+    // Nenhum endereço respondeu: mantem o configurado (ou o padrão) para exibir o erro
     serverUrl = normalizeServerUrl(stored.serverUrl || DEFAULT_SERVER_URL);
     API_BASE_URL = serverUrl + '/api';
     applyServerUrl();
 }
 
-/** Salva um endereco digitado pelo usuario e valida a conexao. */
 async function saveServerUrl(rawUrl) {
     const candidate = normalizeServerUrl(rawUrl);
     setStatus('busy', 'TESTANDO');
@@ -154,133 +147,100 @@ async function saveServerUrl(rawUrl) {
     return { ok: true, url: candidate };
 }
 
-/** Reflete o endereco atual na interface. */
 function applyServerUrl() {
-    if (statusServer) {
-        statusServer.textContent = serverUrl.replace(/^https?:\/\//, '');
-    }
     const input = document.getElementById('serverUrlInput');
     if (input && document.activeElement !== input) {
         input.value = serverUrl;
     }
 }
 
-// ===========================================================
-// Status de conexão
-// ===========================================================
-function setStatus(state, label) {
-    if (!statusChip || !statusLabel) return;
-    statusChip.dataset.state = state;
-    statusLabel.textContent = label;
-}
-
 async function checkServerHealth() {
     setStatus('busy', 'CONECTANDO');
     try {
         const response = await fetch(`${API_BASE_URL}/health`, { method: 'GET' });
-        if (response.ok) {
-            setStatus('online', 'PROTEGIDO');
-        } else {
-            setStatus('offline', 'OFFLINE');
-        }
+        setStatus(response.ok ? 'online' : 'offline', response.ok ? 'PROTEGIDO' : 'OFFLINE');
     } catch (error) {
         setStatus('offline', 'OFFLINE');
     }
 }
 
-// ===========================================================
-// Listeners de Eventos
-// ===========================================================
+// Event Listeners
 function setupEventListeners() {
-    // --- Login
+    // Login
     const loginBtn = document.getElementById('loginBtn');
     const loginPassword = document.getElementById('loginPassword');
     const loginUsername = document.getElementById('loginUsername');
-    const loginForm = document.getElementById('loginForm');
-
+    
     if (loginBtn) {
         loginBtn.addEventListener('click', handleLogin);
     }
-
-    if (loginForm) {
-        loginForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            handleLogin();
-        });
-    }
-
+    
     if (loginPassword) {
         loginPassword.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') handleLogin();
         });
     }
-
-    const toggleLoginPassword = document.getElementById('toggleLoginPassword');
-    if (toggleLoginPassword) {
-        toggleLoginPassword.addEventListener('click', () => {
-            togglePasswordVisibility('loginPassword', 'toggleLoginPassword');
-        });
-    }
-
-    // --- Logout
+    
+    // Logout
     const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', handleLogout);
     }
-
-    // --- Trocar Senha
+    
+    // Trocar Senha
     const changePasswordBtn = document.getElementById('changePasswordBtn');
     if (changePasswordBtn) {
         changePasswordBtn.addEventListener('click', openChangePasswordModal);
     }
-
+    
     const closeChangePasswordModal = document.getElementById('closeChangePasswordModal');
     if (closeChangePasswordModal) {
         closeChangePasswordModal.addEventListener('click', closeChangePasswordModalHandler);
     }
-
+    
     const cancelChangePassword = document.getElementById('cancelChangePassword');
     if (cancelChangePassword) {
         cancelChangePassword.addEventListener('click', closeChangePasswordModalHandler);
     }
-
+    
     const submitChangePassword = document.getElementById('submitChangePassword');
     if (submitChangePassword) {
         submitChangePassword.addEventListener('click', handleChangePassword);
     }
-
+    
+    // Toggle password visibility in change password modal
     const toggleCurrentPassword = document.getElementById('toggleCurrentPassword');
     if (toggleCurrentPassword) {
         toggleCurrentPassword.addEventListener('click', () => {
             togglePasswordVisibility('currentPassword', 'toggleCurrentPassword');
         });
     }
-
+    
     const toggleNewPassword = document.getElementById('toggleNewPassword');
     if (toggleNewPassword) {
         toggleNewPassword.addEventListener('click', () => {
             togglePasswordVisibility('newPassword', 'toggleNewPassword');
         });
     }
-
+    
     const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
     if (toggleConfirmPassword) {
         toggleConfirmPassword.addEventListener('click', () => {
             togglePasswordVisibility('confirmNewPassword', 'toggleConfirmPassword');
         });
     }
-
-    // --- Abas de Navegação
+    
+    // Abas de Navegação
     document.querySelectorAll('.nav-tab').forEach(tab => {
         tab.addEventListener('click', () => switchTab(tab.dataset.tab));
     });
-
-    // --- Adicionar Senha
+    
+    // Adicionar Senha
     const addPasswordForm = document.getElementById('addPasswordForm');
     if (addPasswordForm) {
         addPasswordForm.addEventListener('submit', handleAddPassword);
     }
-
+    
     const togglePassword = document.getElementById('togglePassword');
     if (togglePassword) {
         togglePassword.addEventListener('click', () => {
@@ -288,7 +248,7 @@ function setupEventListeners() {
         });
     }
 
-    // --- Gerador acessível a partir da aba "Nova"
+    // Gerador acessível a partir da aba "Nova"
     const openGeneratorBtn = document.getElementById('openGeneratorBtn');
     if (openGeneratorBtn) {
         openGeneratorBtn.addEventListener('click', () => {
@@ -312,12 +272,12 @@ function setupEventListeners() {
         });
     }
 
-    // --- Gerador de Senha
+    // Gerador de Senha
     const generateBtn = document.getElementById('generateBtn');
     if (generateBtn) {
         generateBtn.addEventListener('click', generatePassword);
     }
-
+    
     const copyGenerated = document.getElementById('copyGenerated');
     if (copyGenerated) {
         copyGenerated.addEventListener('click', () => {
@@ -327,7 +287,7 @@ function setupEventListeners() {
             }
         });
     }
-
+    
     const passwordLength = document.getElementById('passwordLength');
     if (passwordLength) {
         passwordLength.addEventListener('input', (e) => {
@@ -337,66 +297,67 @@ function setupEventListeners() {
             }
         });
     }
-
-    // --- Pesquisa
+    
+    // Pesquisa
     const searchPasswords = document.getElementById('searchPasswords');
     if (searchPasswords) {
         searchPasswords.addEventListener('input', (e) => {
             filterPasswords(e.target.value);
         });
     }
-
-    // --- Atualizar
+    
+    // Atualizar
     const refreshBtn = document.getElementById('refreshBtn');
     if (refreshBtn) {
         refreshBtn.addEventListener('click', loadPasswords);
     }
-
-    // --- Modal de detalhes
+    
+    // Modal
     const closeModal = document.getElementById('closeModal');
     if (closeModal) {
         closeModal.addEventListener('click', closeModalFn);
     }
-
+    
     const toggleModalPassword = document.getElementById('toggleModalPassword');
     if (toggleModalPassword) {
         toggleModalPassword.addEventListener('click', () => {
             togglePasswordVisibility('modalPassword', 'toggleModalPassword');
         });
     }
-
+    
     const fillPasswordBtn = document.getElementById('fillPasswordBtn');
     if (fillPasswordBtn) {
         fillPasswordBtn.addEventListener('click', fillPasswordOnPage);
     }
-
+    
     const deletePasswordBtn = document.getElementById('deletePasswordBtn');
     if (deletePasswordBtn) {
         deletePasswordBtn.addEventListener('click', deletePassword);
     }
-
-    // --- Editar senha
+    
+    // Editar senha
     const editPasswordBtn = document.getElementById('editPasswordBtn');
     if (editPasswordBtn) {
         editPasswordBtn.addEventListener('click', openEditPasswordModal);
     }
-
+    
+    // Modal de edição
     const closeEditPasswordModal = document.getElementById('closeEditPasswordModal');
     if (closeEditPasswordModal) {
         closeEditPasswordModal.addEventListener('click', closeEditPasswordModalHandler);
     }
-
+    
     const cancelEditPassword = document.getElementById('cancelEditPassword');
     if (cancelEditPassword) {
         cancelEditPassword.addEventListener('click', closeEditPasswordModalHandler);
     }
-
+    
     const submitEditPassword = document.getElementById('submitEditPassword');
     if (submitEditPassword) {
         submitEditPassword.addEventListener('click', handleEditPassword);
     }
 
-    // Evita recarregar o popup ao pressionar Enter dentro do formulario de edicao
+    // Evita recarregar o popup ao pressionar Enter no formulário de edição
     const editPasswordForm = document.getElementById('editPasswordForm');
     if (editPasswordForm) {
         editPasswordForm.addEventListener('submit', (e) => {
@@ -411,8 +372,8 @@ function setupEventListeners() {
             togglePasswordVisibility('editPassword', 'toggleEditPassword');
         });
     }
-
-    // --- Botões de copiar no modal
+    
+    // Botões de copiar no modal
     document.querySelectorAll('.copy-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const field = btn.dataset.field;
@@ -430,7 +391,7 @@ function setupEventListeners() {
         });
     });
 
-    // --- Fechar modais com ESC
+    // Fechar modais com ESC
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         const editModal = document.getElementById('editPasswordModal');
@@ -445,7 +406,7 @@ function setupEventListeners() {
         }
     });
 
-    // --- Configuracao do servidor
+    // Configuração do servidor
     const saveServerBtn = document.getElementById('saveServerBtn');
     if (saveServerBtn) {
         saveServerBtn.addEventListener('click', async () => {
@@ -460,7 +421,7 @@ function setupEventListeners() {
                 hint.textContent = `Conectado em ${result.url}`;
                 hint.className = 'server-hint ok';
             } else {
-                hint.textContent = `Sem resposta em ${result.url}. Confira o endereco e se a API esta no ar.`;
+                hint.textContent = `Sem resposta em ${result.url}. Confira o endereço e se a API está no ar.`;
                 hint.className = 'server-hint error';
             }
         });
@@ -471,7 +432,8 @@ function setupEventListeners() {
         serverUrlInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                document.getElementById('saveServerBtn')?.click();
+                const btn = document.getElementById('saveServerBtn');
+                if (btn) btn.click();
             }
         });
     }
@@ -479,66 +441,78 @@ function setupEventListeners() {
     setupAdminEventListeners();
 }
 
-// ===========================================================
 // Gerenciamento de Views
-// ===========================================================
 function showLoginView() {
-    if (loginView) loginView.style.display = 'flex';
+    if (loginView) loginView.style.display = 'block';
     if (mainView) mainView.style.display = 'none';
 }
 
 function showMainView() {
     if (loginView) loginView.style.display = 'none';
-    if (mainView) mainView.style.display = 'flex';
-
+    if (mainView) mainView.style.display = 'block';
+    
+    // Atualizar informações do perfil
     updateProfileInfo();
 }
 
 function switchTab(tabName) {
+    // Atualizar botões das abas
     document.querySelectorAll('.nav-tab').forEach(tab => {
         tab.classList.toggle('active', tab.dataset.tab === tabName);
     });
-
+    
+    // Atualizar conteúdo das abas
     document.querySelectorAll('.tab-content').forEach(content => {
         content.classList.remove('active');
     });
-
+    
     const tabContent = document.getElementById(tabName + 'Tab');
     if (tabContent) {
         tabContent.classList.add('active');
     }
-
+    
+    // Limpar mensagens
     const addPasswordError = document.getElementById('addPasswordError');
     const addPasswordSuccess = document.getElementById('addPasswordSuccess');
-
+    
     if (addPasswordError) addPasswordError.textContent = '';
     if (addPasswordSuccess) addPasswordSuccess.textContent = '';
 }
 
+// Atualizar informações do perfil
 function updateProfileInfo() {
     if (!currentUser) return;
-
+    
+    // Avatar (primeira letra do nome)
     if (profileAvatar) {
         const initial = currentUser.username.charAt(0).toUpperCase();
         profileAvatar.textContent = initial;
     }
-
+    
+    // Nome
     if (profileName) {
         profileName.textContent = currentUser.username;
     }
-
+    
+    // Role
     if (profileRole) {
-        profileRole.textContent = ROLE_LABELS[currentUser.role] || currentUser.role;
+        const roleMap = { 'viewer': 'Visualizador', 'admin': 'Gestor', 'superadmin': 'Super Admin', 'mestre': 'Mestre' };
+        const roleText = roleMap[currentUser.role] ||
+            (currentUser.role === 'admin' ? 'Administrador' : 'Usuário');
+        profileRole.textContent = roleText;
     }
-
+    
+    // Email
     if (profileEmail) {
         profileEmail.textContent = currentUser.email || 'N/A';
     }
-
+    
+    // Username
     if (profileUsername) {
         profileUsername.textContent = currentUser.username;
     }
-
+    
+    // Setor (e setores extras)
     if (profileSector) {
         let sectorText = currentUser.sector_name || 'N/A';
         if (currentUser.extra_sectors && currentUser.extra_sectors.length > 0) {
@@ -547,14 +521,18 @@ function updateProfileInfo() {
         }
         profileSector.textContent = sectorText;
     }
-
+    
+    // Company (extraído do email)
     if (profileCompany) {
-        profileCompany.textContent = extractCompanyFromEmail(currentUser.email);
+        const company = extractCompanyFromEmail(currentUser.email);
+        profileCompany.textContent = company;
     }
-
+    
+    // Last Login
     if (profileLastLogin) {
         if (currentUser.last_login) {
-            profileLastLogin.textContent = formatDate(new Date(currentUser.last_login));
+            const date = new Date(currentUser.last_login);
+            profileLastLogin.textContent = formatDate(date);
         } else {
             profileLastLogin.textContent = 'Primeiro acesso';
         }
@@ -563,26 +541,22 @@ function updateProfileInfo() {
     if (statusUser) {
         statusUser.textContent = currentUser.username;
     }
-
+    
+    // Mostrar alerta se precisa trocar senha
     if (currentUser.must_change_password) {
         const profileSection = document.querySelector('.profile-section');
         if (profileSection) {
+            // Verificar se já existe o alerta
             let alertDiv = document.getElementById('mustChangePasswordAlert');
             if (!alertDiv) {
                 alertDiv = document.createElement('div');
                 alertDiv.id = 'mustChangePasswordAlert';
                 alertDiv.className = 'alert-warning';
                 alertDiv.innerHTML = `
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                    <div>
-                        <strong>Ação necessária</strong>
-                        <p>Você precisa trocar sua senha. Clique em "Trocar Senha" abaixo.</p>
-                    </div>
+                    <strong>⚠️ Ação Necessária</strong>
+                    <p>Você precisa trocar sua senha. Clique no botão "Trocar Senha" abaixo.</p>
                 `;
+                // Inserir antes do botão de trocar senha
                 const changePasswordBtn = document.getElementById('changePasswordBtn');
                 if (changePasswordBtn) {
                     profileSection.insertBefore(alertDiv, changePasswordBtn);
@@ -591,50 +565,25 @@ function updateProfileInfo() {
         }
     }
 
+    // Ajusta abas e botões conforme o papel do usuário
     applyRoleBasedUI();
-}
-
-function applyRoleBasedUI() {
-    const isViewer = currentUser.role === 'viewer';
-    const isSuperadmin = currentUser.role === 'superadmin' || currentUser.role === 'mestre';
-
-    const addTab = document.querySelector('.nav-tab[data-tab="add"]');
-    if (addTab) {
-        addTab.style.display = isViewer ? 'none' : '';
-    }
-
-    const adminTab = document.getElementById('adminTabBtn');
-    if (adminTab) {
-        adminTab.style.display = isSuperadmin ? '' : 'none';
-    }
-
-    const editPasswordBtn = document.getElementById('editPasswordBtn');
-    if (editPasswordBtn) {
-        editPasswordBtn.style.display = isViewer ? 'none' : '';
-    }
-
-    const deletePasswordBtn = document.getElementById('deletePasswordBtn');
-    if (deletePasswordBtn) {
-        deletePasswordBtn.style.display = isViewer ? 'none' : '';
-    }
-
-    document.querySelectorAll('.role-mestre-only').forEach(el => {
-        el.style.display = currentUser.role === 'mestre' ? '' : 'none';
-    });
 }
 
 function extractCompanyFromEmail(email) {
     if (!email) return 'N/A';
-
+    
     try {
+        // Extrair domínio do email
         const domain = email.split('@')[1];
         if (!domain) return 'N/A';
-
+        
+        // Remover extensão (.com, .org, .br, etc)
         const parts = domain.split('.');
         if (parts.length > 0) {
-            return parts[0].toUpperCase();
+            const company = parts[0];
+            return company.toUpperCase();
         }
-
+        
         return domain.toUpperCase();
     } catch (error) {
         return 'N/A';
@@ -644,36 +593,39 @@ function extractCompanyFromEmail(email) {
 function formatDate(date) {
     const now = new Date();
     const diff = now - date;
-
+    
+    // Menos de 1 minuto
     if (diff < 60000) {
         return 'Agora mesmo';
     }
-
+    
+    // Menos de 1 hora
     if (diff < 3600000) {
         const minutes = Math.floor(diff / 60000);
         return `${minutes} min atrás`;
     }
-
+    
+    // Menos de 24 horas
     if (diff < 86400000) {
         const hours = Math.floor(diff / 3600000);
         return `${hours}h atrás`;
     }
-
+    
+    // Formatar data
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const year = date.getFullYear();
     const hours = date.getHours().toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
-
+    
     return `${day}/${month}/${year} ${hours}:${minutes}`;
 }
 
-// ===========================================================
 // Funções da API
-// ===========================================================
 async function apiRequest(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
-
+    
+    // Configuração padrão
     const config = {
         headers: {
             'Content-Type': 'application/json',
@@ -681,18 +633,19 @@ async function apiRequest(endpoint, options = {}) {
         },
         ...options
     };
-
+    
     if (authToken) {
         config.headers['Authorization'] = `Bearer ${authToken}`;
     }
-
+    
     if (config.body && typeof config.body === 'object') {
         config.body = JSON.stringify(config.body);
     }
-
+    
     try {
         const response = await fetch(url, config);
-
+        
+        // Tentar parsear JSON mesmo em erro para obter mensagem
         let data;
         const contentType = response.headers.get('content-type');
         if (contentType && contentType.includes('application/json')) {
@@ -700,12 +653,12 @@ async function apiRequest(endpoint, options = {}) {
         } else {
             data = await response.text();
         }
-
+        
         if (!response.ok) {
             const errorMsg = data.error || data.message || `HTTP ${response.status}: ${response.statusText}`;
             throw new Error(errorMsg);
         }
-
+        
         return data;
     } catch (error) {
         // Falha de rede (servidor fora do ar, IP errado, CORS bloqueado)
@@ -713,76 +666,83 @@ async function apiRequest(endpoint, options = {}) {
             setStatus('offline', 'OFFLINE');
             const hint = document.getElementById('serverHint');
             if (hint) {
-                hint.textContent = `Sem conexao com ${serverUrl}. Ajuste o endereco do servidor.`;
+                hint.textContent = `Sem conexão com ${serverUrl}. Ajuste o endereço do servidor.`;
                 hint.className = 'server-hint error';
             }
-            throw new Error(`Nao foi possivel conectar em ${serverUrl}. Verifique se a API esta no ar e se o endereco esta correto.`);
+            throw new Error(`Não foi possível conectar em ${serverUrl}. Verifique se a API está no ar e se o endereço está correto.`);
         }
         console.error('Erro na API:', error);
         throw error;
     }
 }
 
-// ===========================================================
 // Autenticação
-// ===========================================================
 async function handleLogin() {
     const loginUsername = document.getElementById('loginUsername');
     const loginPassword = document.getElementById('loginPassword');
     const loginError = document.getElementById('loginError');
-
+    
     if (!loginUsername || !loginPassword) {
         console.error('Elementos de login não encontrados');
         return;
     }
-
+    
     const username = loginUsername.value.trim();
     const password = loginPassword.value;
-
+    
+    console.log('Tentando login com:', username);
+    console.log('API_BASE_URL:', API_BASE_URL);
+    
     if (!username || !password) {
         if (loginError) {
-            loginError.textContent = 'Informe usuário e senha para entrar no cofre';
+            loginError.textContent = 'Por favor, digite usuário e senha';
         }
         return;
     }
 
-    // Evita requisicoes duplicadas (Enter no campo + clique no botao)
+    // Evita requisições duplicadas (Enter no campo + clique no botão)
     if (loginInProgress) return;
     loginInProgress = true;
 
     showLoading(true);
-
+    
     try {
         const data = await apiRequest('/auth/login', {
             method: 'POST',
             body: { username, password }
         });
-
+        
+        console.log('Login bem-sucedido:', data);
+        
         if (!data.token || !data.user) {
             throw new Error('Resposta do servidor inválida');
         }
-
+        
         authToken = data.token;
         currentUser = data.user;
-
+        
+        // Salvar no storage
         await chrome.storage.local.set({
             authToken,
             user: currentUser
         });
-
+        
         if (loginError) loginError.textContent = '';
-
+        
+        // Limpar campos
         loginUsername.value = '';
         loginPassword.value = '';
-
+        
         showMainView();
         loadPasswords();
     } catch (error) {
         console.error('Erro no login:', error);
         if (loginError) {
-            loginError.textContent = error.message || 'Falha no login. Verifique usuário e senha.';
+            const errorMsg = error.message || 'Falha no login. Verifique usuário e senha.';
+            loginError.textContent = errorMsg;
             loginError.style.display = 'block';
-
+            
+            // Limpar a mensagem após 5 segundos
             setTimeout(() => {
                 loginError.textContent = '';
             }, 5000);
@@ -795,7 +755,7 @@ async function handleLogin() {
 
 async function handleLogout() {
     showLoading(true);
-
+    
     try {
         if (authToken) {
             await apiRequest('/auth/logout', { method: 'POST' });
@@ -803,34 +763,30 @@ async function handleLogout() {
     } catch (error) {
         console.error('Erro no logout:', error);
     }
-
+    
+    // Limpar storage
     await chrome.storage.local.remove(['authToken', 'user']);
-
+    
     authToken = null;
     currentUser = null;
     passwords = [];
-
+    
     showLoginView();
     showLoading(false);
 }
 
-// ===========================================================
 // Gerenciamento de Senhas
-// ===========================================================
 async function loadPasswords() {
     showLoading(true);
-
+    
     try {
         const data = await apiRequest('/passwords/');
         passwords = data.passwords || [];
         renderPasswords();
-        setStatus('online', 'PROTEGIDO');
     } catch (error) {
         console.error('Falha ao carregar senhas:', error);
         if (error.message.includes('token') || error.message.includes('unauthorized') || error.message.includes('401')) {
             handleLogout();
-        } else {
-            setStatus('offline', 'OFFLINE');
         }
     } finally {
         showLoading(false);
@@ -840,45 +796,36 @@ async function loadPasswords() {
 function renderPasswords(filterText = '') {
     const container = document.getElementById('passwordsList');
     if (!container) return;
-
-    const search = filterText.trim().toLowerCase();
+    
     const filtered = passwords.filter(p => {
-        return (p.site_name && p.site_name.toLowerCase().includes(search)) ||
-               (p.site_url && p.site_url.toLowerCase().includes(search)) ||
-               (p.username_credential && p.username_credential.toLowerCase().includes(search));
+        const searchText = filterText.toLowerCase();
+        return (p.site_name && p.site_name.toLowerCase().includes(searchText)) ||
+               (p.site_url && p.site_url.toLowerCase().includes(searchText)) ||
+               (p.username_credential && p.username_credential.toLowerCase().includes(searchText));
     });
-
+    
     if (filtered.length === 0) {
-        container.innerHTML = `
-            <div class="empty-state">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="10" width="18" height="11" rx="2"></rect>
-                    <path d="M7 10V6a5 5 0 0 1 10 0v4"></path>
-                </svg>
-                <span>${search ? 'Nenhuma credencial corresponde à busca' : 'Nenhuma credencial salva ainda'}</span>
-            </div>`;
+        container.innerHTML = '<div class="empty-state">Nenhuma senha encontrada</div>';
         return;
     }
-
+    
     container.innerHTML = filtered.map(p => `
         <div class="password-item" data-id="${p.id}" tabindex="0" role="button" title="Abrir detalhes">
-            <div class="password-icon">${p.site_name ? escapeHtml(p.site_name.charAt(0).toUpperCase()) : '?'}</div>
+            <div class="password-icon">${escapeHtml(p.site_name ? p.site_name.charAt(0).toUpperCase() : '?')}</div>
             <div class="password-details">
                 <h4>${escapeHtml(p.site_name || 'Sem nome')}</h4>
                 <p>${escapeHtml(p.username_credential || 'Sem usuário')}</p>
             </div>
-            <div class="password-meta">
-                ${p.sector_name ? `<span class="password-sector">${escapeHtml(p.sector_name)}</span>` : ''}
-                <button class="btn-icon quick-copy" data-copy-id="${p.id}" title="Copiar usuário">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                    </svg>
-                </button>
-            </div>
+            <button class="btn-icon quick-copy" data-copy-id="${p.id}" title="Copiar usuário">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+            </button>
         </div>
     `).join('');
 
+    // Adicionar handlers de clique
     container.querySelectorAll('.password-item').forEach(item => {
         item.addEventListener('click', (e) => {
             if (e.target.closest('.quick-copy')) return;
@@ -892,6 +839,7 @@ function renderPasswords(filterText = '') {
         });
     });
 
+    // Copiar usuário direto da lista
     container.querySelectorAll('.quick-copy').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -910,20 +858,22 @@ function filterPasswords(searchText) {
 async function showPasswordDetail(passwordId) {
     const password = passwords.find(p => p.id == passwordId);
     if (!password) return;
-
+    
     currentPasswordId = passwordId;
-
+    
     const modalSiteName = document.getElementById('modalSiteName');
     const modalSiteUrl = document.getElementById('modalSiteUrl');
     const modalUsername = document.getElementById('modalUsername');
     const passwordModal = document.getElementById('passwordModal');
-
+    
     if (modalSiteName) modalSiteName.textContent = password.site_name || 'Sem nome';
     if (modalSiteUrl) modalSiteUrl.textContent = password.site_url || 'N/A';
     if (modalUsername) modalUsername.textContent = password.username_credential || 'N/A';
-
+    
+    // Mostrar modal
     if (passwordModal) passwordModal.style.display = 'flex';
-
+    
+    // Buscar senha descriptografada
     showLoading(true);
     try {
         const data = await apiRequest(`/passwords/${passwordId}`);
@@ -931,10 +881,10 @@ async function showPasswordDetail(passwordId) {
         if (modalPassword) {
             modalPassword.value = data.password?.password || '';
         }
-
+        
         const modalNotes = document.getElementById('modalNotes');
         const modalNotesRow = document.getElementById('modalNotesRow');
-
+        
         if (modalNotes && modalNotesRow) {
             if (data.password?.notes) {
                 modalNotes.textContent = data.password.notes;
@@ -958,36 +908,37 @@ function closeModalFn() {
     const passwordModal = document.getElementById('passwordModal');
     if (passwordModal) passwordModal.style.display = 'none';
     currentPasswordId = null;
-
+    
+    // Resetar visibilidade da senha
     const modalPassword = document.getElementById('modalPassword');
     if (modalPassword) modalPassword.type = 'password';
 }
 
 async function handleAddPassword(e) {
     e.preventDefault();
-
+    
     const siteName = document.getElementById('siteName');
     const sitePassword = document.getElementById('sitePassword');
     const addPasswordError = document.getElementById('addPasswordError');
-
+    
     if (!siteName || !sitePassword) return;
-
+    
     const name = siteName.value.trim();
     const password = sitePassword.value;
-
+    
     if (!name || !password) {
         if (addPasswordError) {
             addPasswordError.textContent = 'Nome do site e senha são obrigatórios';
         }
         return;
     }
-
+    
     const siteUrl = document.getElementById('siteUrl');
     const siteUsername = document.getElementById('siteUsername');
     const siteNotes = document.getElementById('siteNotes');
-
+    
     showLoading(true);
-
+    
     try {
         await apiRequest('/passwords/', {
             method: 'POST',
@@ -999,26 +950,29 @@ async function handleAddPassword(e) {
                 notes: siteNotes ? siteNotes.value.trim() : ''
             }
         });
-
+        
+        // Limpar formulário
         const addPasswordForm = document.getElementById('addPasswordForm');
         if (addPasswordForm) addPasswordForm.reset();
-
+        
         if (addPasswordError) addPasswordError.textContent = '';
-
+        
         const addPasswordSuccess = document.getElementById('addPasswordSuccess');
         if (addPasswordSuccess) {
-            addPasswordSuccess.textContent = 'Credencial salva com sucesso no cofre';
-
+            addPasswordSuccess.textContent = 'Senha salva com sucesso!';
+            
+            // Limpar mensagem de sucesso após 3 segundos
             setTimeout(() => {
                 addPasswordSuccess.textContent = '';
             }, 3000);
         }
-
+        
+        // Recarregar senhas
         loadPasswords();
-
+        
     } catch (error) {
         if (addPasswordError) {
-            addPasswordError.textContent = error.message || 'Falha ao salvar credencial';
+            addPasswordError.textContent = error.message || 'Falha ao salvar senha';
         }
     } finally {
         showLoading(false);
@@ -1027,19 +981,19 @@ async function handleAddPassword(e) {
 
 async function deletePassword() {
     if (!currentPasswordId) return;
-
-    if (!confirm('Tem certeza que deseja excluir esta credencial?')) {
+    
+    if (!confirm('Tem certeza que deseja excluir esta senha?')) {
         return;
     }
-
+    
     showLoading(true);
-
+    
     try {
         await apiRequest(`/passwords/${currentPasswordId}`, { method: 'DELETE' });
         closeModalFn();
         loadPasswords();
     } catch (error) {
-        alert('Falha ao excluir credencial: ' + error.message);
+        alert('Falha ao excluir senha: ' + error.message);
     } finally {
         showLoading(false);
     }
@@ -1047,21 +1001,22 @@ async function deletePassword() {
 
 async function fillPasswordOnPage() {
     if (!currentPasswordId) return;
-
+    
     const password = passwords.find(p => p.id == currentPasswordId);
     if (!password) return;
-
+    
     const username = password.username_credential || '';
     const modalPassword = document.getElementById('modalPassword');
     const pass = modalPassword ? modalPassword.value : '';
-
+    
     try {
         const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-
+        
         if (tab && tab.id) {
             await chrome.scripting.executeScript({
                 target: { tabId: tab.id },
                 func: (user, pass) => {
+                    // Encontrar e preencher campo de usuário
                     const usernameSelectors = [
                         'input[type="text"]',
                         'input[type="email"]',
@@ -1070,7 +1025,7 @@ async function fillPasswordOnPage() {
                         'input[id*="user" i]',
                         'input[id*="email" i]'
                     ];
-
+                    
                     for (const selector of usernameSelectors) {
                         const fields = document.querySelectorAll(selector);
                         for (const field of fields) {
@@ -1082,7 +1037,8 @@ async function fillPasswordOnPage() {
                             }
                         }
                     }
-
+                    
+                    // Encontrar e preencher campo de senha
                     const passwordFields = document.querySelectorAll('input[type="password"]');
                     for (const field of passwordFields) {
                         if (field.offsetParent !== null) {
@@ -1096,7 +1052,8 @@ async function fillPasswordOnPage() {
                 args: [username, pass]
             });
         }
-
+        
+        // Fechar popup
         window.close();
     } catch (error) {
         console.error('Falha ao preencher senha:', error);
@@ -1104,51 +1061,47 @@ async function fillPasswordOnPage() {
     }
 }
 
-// ===========================================================
 // Gerador de Senha
-// ===========================================================
 function generatePassword() {
     const passwordLength = document.getElementById('passwordLength');
     const includeUppercase = document.getElementById('includeUppercase');
     const includeLowercase = document.getElementById('includeLowercase');
     const includeNumbers = document.getElementById('includeNumbers');
     const includeSymbols = document.getElementById('includeSymbols');
-
+    
     if (!passwordLength) return;
-
+    
     const length = parseInt(passwordLength.value);
     const useUppercase = includeUppercase ? includeUppercase.checked : true;
     const useLowercase = includeLowercase ? includeLowercase.checked : true;
     const useNumbers = includeNumbers ? includeNumbers.checked : true;
     const useSymbols = includeSymbols ? includeSymbols.checked : true;
-
+    
     let charset = '';
     if (useLowercase) charset += 'abcdefghijklmnopqrstuvwxyz';
     if (useUppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     if (useNumbers) charset += '0123456789';
     if (useSymbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
-
+    
     if (charset === '') {
         const generatedPassword = document.getElementById('generatedPassword');
         if (generatedPassword) generatedPassword.value = '';
         return;
     }
-
+    
     let password = '';
     const array = new Uint32Array(length);
     crypto.getRandomValues(array);
-
+    
     for (let i = 0; i < length; i++) {
         password += charset[array[i] % charset.length];
     }
-
+    
     const generatedPassword = document.getElementById('generatedPassword');
     if (generatedPassword) generatedPassword.value = password;
 }
 
-// ===========================================================
 // Utilitários
-// ===========================================================
 function showLoading(show) {
     if (loadingOverlay) {
         loadingOverlay.style.display = show ? 'flex' : 'none';
@@ -1164,9 +1117,10 @@ function togglePasswordVisibility(inputId, buttonId) {
 
 async function copyToClipboard(text) {
     if (!text) return;
-
+    
     try {
         await navigator.clipboard.writeText(text);
+        // Mostrar notificação
         if (chrome.notifications) {
             chrome.notifications.create({
                 type: 'basic',
@@ -1187,13 +1141,15 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
-// ===========================================================
+// ============================================
 // Troca de Senha
-// ===========================================================
+// ============================================
+
 function openChangePasswordModal() {
     const modal = document.getElementById('changePasswordModal');
     if (modal) {
         modal.style.display = 'flex';
+        // Limpar campos
         document.getElementById('currentPassword').value = '';
         document.getElementById('newPassword').value = '';
         document.getElementById('confirmNewPassword').value = '';
@@ -1215,32 +1171,34 @@ async function handleChangePassword() {
     const confirmNewPassword = document.getElementById('confirmNewPassword').value;
     const errorDiv = document.getElementById('changePasswordError');
     const successDiv = document.getElementById('changePasswordSuccess');
-
+    
+    // Limpar mensagens
     errorDiv.textContent = '';
     successDiv.textContent = '';
-
+    
+    // Validações
     if (!currentPassword || !newPassword || !confirmNewPassword) {
         errorDiv.textContent = 'Todos os campos são obrigatórios';
         return;
     }
-
+    
     if (newPassword.length < 6) {
         errorDiv.textContent = 'A nova senha deve ter pelo menos 6 caracteres';
         return;
     }
-
+    
     if (newPassword !== confirmNewPassword) {
         errorDiv.textContent = 'As senhas não coincidem';
         return;
     }
-
+    
     if (currentPassword === newPassword) {
         errorDiv.textContent = 'A nova senha deve ser diferente da atual';
         return;
     }
-
+    
     showLoading(true);
-
+    
     try {
         const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
             method: 'POST',
@@ -1253,12 +1211,13 @@ async function handleChangePassword() {
                 new_password: newPassword
             })
         });
-
+        
         const data = await response.json();
-
+        
         if (response.ok) {
             successDiv.textContent = 'Senha alterada com sucesso!';
-
+            
+            // Fechar modal após 2 segundos
             setTimeout(() => {
                 closeChangePasswordModalHandler();
             }, 2000);
@@ -1273,31 +1232,36 @@ async function handleChangePassword() {
     }
 }
 
-// ===========================================================
+// ============================================
 // Edição de Senha
-// ===========================================================
+// ============================================
+
 function openEditPasswordModal() {
+    // Fechar o modal de detalhes
     const passwordModal = document.getElementById('passwordModal');
     if (passwordModal) {
         passwordModal.style.display = 'none';
     }
-
+    
+    // Abrir modal de edição
     const editModal = document.getElementById('editPasswordModal');
     if (editModal) {
         editModal.style.display = 'flex';
-
+        
+        // Preencher campos com dados atuais
         const modalSiteName = document.getElementById('modalSiteName');
         const modalSiteUrl = document.getElementById('modalSiteUrl');
         const modalUsername = document.getElementById('modalUsername');
         const modalPassword = document.getElementById('modalPassword');
         const modalNotes = document.getElementById('modalNotes');
-
+        
         document.getElementById('editSiteName').value = modalSiteName ? modalSiteName.textContent : '';
         document.getElementById('editSiteUrl').value = modalSiteUrl ? modalSiteUrl.textContent : '';
         document.getElementById('editUsername').value = modalUsername ? modalUsername.textContent : '';
         document.getElementById('editPassword').value = modalPassword ? modalPassword.value : '';
         document.getElementById('editNotes').value = modalNotes ? modalNotes.textContent : '';
-
+        
+        // Limpar mensagens
         document.getElementById('editPasswordError').textContent = '';
         document.getElementById('editPasswordSuccess').textContent = '';
     }
@@ -1308,7 +1272,8 @@ function closeEditPasswordModalHandler() {
     if (editModal) {
         editModal.style.display = 'none';
     }
-
+    
+    // Reabrir modal de detalhes
     const passwordModal = document.getElementById('passwordModal');
     if (passwordModal && currentPasswordId) {
         passwordModal.style.display = 'flex';
@@ -1321,20 +1286,22 @@ async function handleEditPassword() {
     const username = document.getElementById('editUsername').value.trim();
     const password = document.getElementById('editPassword').value;
     const notes = document.getElementById('editNotes').value.trim();
-
+    
     const errorDiv = document.getElementById('editPasswordError');
     const successDiv = document.getElementById('editPasswordSuccess');
-
+    
+    // Limpar mensagens
     errorDiv.textContent = '';
     successDiv.textContent = '';
-
+    
+    // Validações
     if (!siteName || !password) {
         errorDiv.textContent = 'Nome do site e senha são obrigatórios';
         return;
     }
-
+    
     showLoading(true);
-
+    
     try {
         const response = await fetch(`${API_BASE_URL}/passwords/${currentPasswordId}`, {
             method: 'PUT',
@@ -1350,18 +1317,20 @@ async function handleEditPassword() {
                 notes: notes || null
             })
         });
-
+        
         const data = await response.json();
-
+        
         if (response.ok) {
-            successDiv.textContent = 'Credencial atualizada com sucesso!';
-
+            successDiv.textContent = 'Senha atualizada com sucesso!';
+            
+            // Fechar modal de edição após 1.5 segundos
             setTimeout(() => {
                 closeEditPasswordModalHandler();
+                // Recarregar lista de senhas
                 loadPasswords();
             }, 1500);
         } else {
-            errorDiv.textContent = data.error || 'Erro ao atualizar credencial';
+            errorDiv.textContent = data.error || 'Erro ao atualizar senha';
         }
     } catch (error) {
         console.error('Erro ao editar senha:', error);
@@ -1371,9 +1340,16 @@ async function handleEditPassword() {
     }
 }
 
-// ===========================================================
+// ============================================
 // Admin - Gerenciamento de Usuários
-// ===========================================================
+// ============================================
+const ROLE_LABELS = {
+    viewer: 'Visualizador',
+    admin: 'Gestor',
+    superadmin: 'Super Admin',
+    mestre: 'Mestre'
+};
+
 async function loadSectors() {
     try {
         const data = await apiRequest('/sectors/');
@@ -1411,7 +1387,9 @@ async function loadUsers() {
                     <p>${escapeHtml(u.sector_name || 'Sem setor')} &middot; ${escapeHtml(u.email)}</p>
                 </div>
                 <span class="user-role-badge ${u.role}">${ROLE_LABELS[u.role] || u.role}</span>
-                ${currentUser.role === 'mestre' && u.id !== currentUser.id ? `<button class="btn-delete-user" data-user-id="${u.id}" data-user-name="${escapeHtml(u.username)}">Excluir</button>` : ''}
+                ${currentUser && currentUser.role === 'mestre' && u.id !== currentUser.id
+                    ? `<button class="btn-delete-user" data-user-id="${u.id}" data-user-name="${escapeHtml(u.username)}">Excluir</button>`
+                    : ''}
             </div>
         `).join('');
         container.querySelectorAll('.btn-delete-user').forEach(btn => {
@@ -1481,7 +1459,39 @@ function setupAdminEventListeners() {
     }
 }
 
-// Sobrescrever switchTab para carregar dados da aba Equipe
+/** Esconde abas conforme o papel do usuário logado. */
+function applyRoleBasedUI() {
+    if (!currentUser) return;
+
+    const isViewer = currentUser.role === 'viewer';
+    const isSuperadmin = currentUser.role === 'superadmin' || currentUser.role === 'mestre';
+
+    const addTab = document.querySelector('.nav-tab[data-tab="add"]');
+    if (addTab) {
+        addTab.style.display = isViewer ? 'none' : '';
+    }
+
+    const adminTab = document.getElementById('adminTabBtn');
+    if (adminTab) {
+        adminTab.style.display = isSuperadmin ? '' : 'none';
+    }
+
+    const editPasswordBtn = document.getElementById('editPasswordBtn');
+    if (editPasswordBtn) {
+        editPasswordBtn.style.display = isViewer ? 'none' : '';
+    }
+
+    const deletePasswordBtn = document.getElementById('deletePasswordBtn');
+    if (deletePasswordBtn) {
+        deletePasswordBtn.style.display = isViewer ? 'none' : '';
+    }
+
+    document.querySelectorAll('.role-mestre-only').forEach(el => {
+        el.style.display = currentUser.role === 'mestre' ? '' : 'none';
+    });
+}
+
+// Carrega os dados da aba Equipe ao abrir
 const originalSwitchTab = switchTab;
 switchTab = function(tabName) {
     originalSwitchTab(tabName);
@@ -1494,6 +1504,7 @@ switchTab = function(tabName) {
     }
 };
 
+// Inicializar quando o DOM estiver pronto
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
 } else {
